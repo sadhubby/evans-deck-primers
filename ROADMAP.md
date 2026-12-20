@@ -10,8 +10,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 1 | Always dark (remove light mode) | `fix/always-dark` | none | [x] |
 | 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [x] |
 | 3 | Local card data and images | `feat/local-card-data` | none | [x] |
-| 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [~] |
-| 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [ ] |
+| 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [x] |
+| 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -261,13 +261,20 @@ Mobile-first Tailwind: each change sets the phone value, and `md:` (768px and up
 | Future Builds row (`page.tsx`) | `mt-40 p-16 … scale-150`, typo `md:justify-ceter` | `mt-10 md:mt-40 p-4 md:p-16 … md:scale-150`, typo removed |
 | Combo card rows (`page.tsx`) | cards wrap one per line | No class change needed: with 130px cards, 2 fit per line at 390px |
 
+**Changed from the plan while building (measured reasons):**
+- **Goal paragraphs:** `xl:px-30` instead of `md:px-30`. Their text was only **106–112px wide at 768px** and 236px at 1024px, not just on phones. Now the 120px side padding returns only from 1280px, where the text is 364px wide. At 1440px it's unchanged (444px).
+- **Combo blocks:** `p-4 md:p-6` (was `p-6`), so two 130px cards fit side by side at 360px.
+- **Future Builds row:** `gap-4 md:gap-8` too, for the same reason.
+- **Why K'rrik text column:** `md:pl-5` (was `pl-5`), so the text isn't off-centre on phones.
+- **Placeholder row** in the table above: no longer applies. Item 3 removed the placeholders.
+
 Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ### Done when
-- [ ] At 360px and 390px wide, `document.documentElement.scrollWidth` equals the window width (no sideways overflow), and every card and paragraph is fully visible.
-- [ ] Goal paragraphs are at least about 300px wide on a 390px phone.
-- [ ] At 768px and 1440px, screenshots match the screenshots taken on `main` before this branch.
-- [ ] "PHYREXIAN PERFECTION" fits on screen at 360px.
+- [x] At 360px and 390px wide, `document.documentElement.scrollWidth` equals the window width (no sideways overflow), and every card and paragraph is fully visible.
+- [x] Goal paragraphs are at least about 300px wide on a 390px phone (now 318px; were 110px).
+- [x] At 1440px, the full-page screenshot is pixel-identical to `main`. At 768px, everything is identical except the Goal section, which is intentionally fixed (see above). Below it there are only 47 single-pixel rows of sub-pixel image-scaling difference.
+- [x] "PHYREXIAN PERFECTION" fits on screen at 360px.
 
 ---
 
@@ -278,4 +285,5 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
 - [ ] Tap-to-zoom for cards on touch screens.
+- [ ] Tablet (768–1023px): combo cards go 1 per line next to the text in the two-column layout. Consider stacking the text above the cards until `lg:`.
 - [ ] Set real site metadata in `layout.tsx` and replace the boilerplate READMEs.

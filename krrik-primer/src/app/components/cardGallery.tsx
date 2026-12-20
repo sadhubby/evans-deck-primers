@@ -19,15 +19,15 @@ export default function CardGallery() {
           {/*
             Cards are inline blocks in a centred line box so `text-wrap: balance` can spread them
             evenly over the lines (9 cards -> 5 + 4, not 8 + 1). text-[0px] makes the spaces between
-            cards zero-width while keeping them as wrap points. pl-16 offsets each line's first -ml-16,
+            cards zero-width while keeping them as wrap points. pl-10/md:pl-16 offsets each line's first -ml-10/md:-ml-16,
             and -my-3 cancels the cards' my-3 at the top and bottom, so only gaps between lines remain.
           */}
-          <div className="text-center text-[0px] leading-none [text-wrap:balance] pl-16 -my-3">
+          <div className="text-center text-[0px] leading-none [text-wrap:balance] pl-10 md:pl-16 -my-3">
             {group.map((card, idx) => (
               <React.Fragment key={`${card.id}-${idx}`}>
                 {idx > 0 && " "}
                 <div
-                  className="relative inline-block align-top my-3 -ml-16 transition-transform duration-300 hover:scale-125 hover:z-20"
+                  className="relative inline-block align-top my-3 -ml-10 md:-ml-16 transition-transform duration-300 hover:scale-125 hover:z-20"
                 >
                   <a
                     href={card.scryfallUri}
@@ -39,7 +39,8 @@ export default function CardGallery() {
                       alt={card.name}
                       width={200}
                       height={280}
-                      className="rounded-lg shadow-lg"
+                      sizes="(min-width: 768px) 200px, 130px"
+                      className="w-[130px] md:w-[200px] h-auto rounded-lg shadow-lg"
                     />
                   </a>
                 </div>
