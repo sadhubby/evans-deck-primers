@@ -285,4 +285,5 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
 - [ ] Tap-to-zoom for cards on touch screens.
+- [ ] Tablet (768–1023px): combo cards go 1 per line next to the text in the two-column layout. Consider stacking the text above the cards until `lg:`.
 - [ ] Set real site metadata in `layout.tsx` and replace the boilerplate READMEs.
