@@ -2,7 +2,7 @@
 
 export const site = {
   /** Site name: home page heading and default browser tab title. */
-  title: "Evan's Decks' Primers",
+  title: "Evan's Deck Primers",
   description: "Evan's Commander deck primers: decklists, combos, strategies and statistics.",
   /**
    * Home page banner. Leave null to build it from each deck's heroImage
