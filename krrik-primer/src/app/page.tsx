@@ -33,7 +33,7 @@ export default function Home() {
           </div>
           <ScrollIndicator />
         </section>
-        <section id="Introduction" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col items-center justify-center mt-80 gap-8">
+        <section id="Introduction" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col items-center justify-center mt-24 md:mt-80 gap-8">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-8 text-center">
               INTRODUCTION
@@ -48,8 +48,8 @@ export default function Home() {
             <p className="text-lg md:text-xl lg:text-xl text-gray-300 text-justify font-bold">TAGS: Bracket 3, cEDH, Budget, Self-Damage, Life Gain</p>
           </div>
         </section>
-        <section id="WhyK'rrik" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col md:flex-row items-start mt-40 gap-8">
-          <div className="flex-1 pl-5">
+        <section id="WhyK'rrik" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col md:flex-row items-start mt-16 md:mt-40 gap-8">
+          <div className="flex-1 md:pl-5">
             <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-8">WHY K&apos;RRIK?</h2>
             <p className="text-lg md:text-xl text-gray-300 text-justify">
               I have many reasons as to why I had wanted and love to play K&apos;rrik. Firstly, its that core mechanic of Phyrexian mana which is <span className="font-bold">paying life</span> instead.
@@ -70,10 +70,10 @@ export default function Home() {
             />
           </div>
         </section>
-        <section id="gameplan" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col md:flex-row items-start mt-40 gap-8">
+        <section id="gameplan" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col md:flex-row items-start mt-16 md:mt-40 gap-8">
           <div className="flex-1 flex flex-col items-center">
             <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-8 text-center">GOAL OF THE DECK</h2>
-            <p className="text-lg md:text-xl text-gray-300 pr-30 pl-30 text-justify">
+            <p className="text-lg md:text-xl text-gray-300 xl:px-30 text-justify">
               The deck has a simple goal: <span className="font-bold">PAY LIFE</span>. To be more specific, you will damage yourself to gain advantages over opponents. That self-damage may lead to more spells being brought out or punishing your opponents for allowing you to go so low ( <span className="italic">ahem, Repay in Kind </span>).
               <br></br><br></br>
               Not only that but this deck allow you to gain life and then some. Many combo lines allow you to gain life, and if that is not possible, well then many creatures and singular instants and sorceries allow you to either gain life or punish others for not allowing to do so ( <span className="italic"> Repay in Kind, again </span>).
@@ -83,7 +83,7 @@ export default function Home() {
           </div>
           <div className="flex-1 flex flex-col items-center">
             <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-8 text-center">GOAL IN PODS</h2>
-            <p className="text-lg md:text-xl text-gray-300 pr-30 pl-30 text-justify">
+            <p className="text-lg md:text-xl text-gray-300 xl:px-30 text-justify">
               There is something that you must first tell yourself should you ever want to play a deck like this, or any K&apos;rrik deck for that matter, and it is that <span className="font-bold">you are the villain.</span> Whether you like it or not, the moment you sit down for a game of commander, you are the threat.
               <br></br><br></br>
               With that being said, your primary goal early game is to make sure you are healthy. They will attack you first and make sure you are limited in the amount of life you can pay. After that, once they feel like they have curbed you enough, they will likely not target you anymore.
@@ -93,26 +93,26 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section id="deck" className="py-16 pr-20 pl-20 mt-40">
+        <section id="deck" className="py-16 px-4 md:px-20 mt-16 md:mt-40">
           <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
             THE DECK
           </h2>
           <CardGallery />
         </section>
-        <section id="curve" className="py-16 mt-40">
+        <section id="curve" className="py-16 mt-16 md:mt-40">
           <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
             MANA CURVE
           </h2>
           <ManaCurve cards={getDeck().map(({ name, cmc, typeLine }) => ({ name, cmc, typeLine }))} />
 
         </section>
-        <section id="setupscombosstrats" className="py-16 px-12 mt-40">
+        <section id="setupscombosstrats" className="py-16 px-5 md:px-12 mt-16 md:mt-40">
           <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
             SETUPS, COMBOS, & STRATEGIES
           </h2>
 
           <div className="flex flex-col gap-16">
-            <div className="flex flex-col md:flex-row items-start gap-8 p-6 rounded-2xl shadow-lg">
+            <div className="flex flex-col md:flex-row items-start gap-8 p-4 md:p-6 rounded-2xl shadow-lg">
 
               <p className="text-lg md:text-xl flex-1 leading-relaxed text-justify">
                 There are many strategies available with this deck. But the main idea
@@ -126,7 +126,7 @@ export default function Home() {
                 <CardGetter query="K'rrik, Son of Yawgmoth" />
               </div>
             </div>
-            <div className="flex flex-col md:flex-row items-start gap-8 p-6 rounded-2xl shadow-lg">
+            <div className="flex flex-col md:flex-row items-start gap-8 p-4 md:p-6 rounded-2xl shadow-lg">
 
               <p className="text-lg md:text-xl flex-1 leading-relaxed text-justify">
                 Though K&apos;rrik cheats out so much mana, he still cannot cheat out generic mana. To reiterate, K&apos;rrik can only cheat black mana on spells and abilities. As such, we need a way to cheat out ALL mana. Thankfully, we have a someone for that job, Blood Celebrant.
@@ -140,7 +140,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row items-start gap-8 p-6 rounded-2xl shadow-lg">
+            <div className="flex flex-col md:flex-row items-start gap-8 p-4 md:p-6 rounded-2xl shadow-lg">
 
               <p className="text-lg md:text-xl flex-1 leading-relaxed text-justify">
                 Should you need to protect K&apos;rrik, or make sure he is constantly in the battlefield, you can use these cards to make sure constant uptime.
@@ -162,7 +162,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row items-start gap-8 p-6 rounded-2xl shadow-lg">
+            <div className="flex flex-col md:flex-row items-start gap-8 p-4 md:p-6 rounded-2xl shadow-lg">
               <p className="text-lg md:text-xl flex-1 leading-relaxed text-justify">
                 Now here is our prime finisher, Gray, Merchant of Asphodel. Gray takes life dependent on the amount of black pips in total that are present on our board. In a 1v1, this card is really strong to drain and get that life advantage when you get to late game.
                 But in a full pod commander, this card is broken.
@@ -188,7 +188,7 @@ export default function Home() {
                 <CardGetter query="Kaya's Ghostform" />
               </div>
             </div>
-            <div className="flex flex-col md:flex-row items-start gap-8 p-6 rounded-2xl shadow-lg">
+            <div className="flex flex-col md:flex-row items-start gap-8 p-4 md:p-6 rounded-2xl shadow-lg">
               <p className="text-lg md:text-xl flex-1 leading-relaxed text-justify">
                 This is a very funny combo. Note that Lich&apos;s Mastery is not needed till lategame due to its third sentence.
                 The funny combo is that you keep paying life for Greed&apos;s ability because of K&apos;rrik. So you keep calling out <span className="italic">1A! 1A! 1A! 1A! 1A!1A!1A!1A!</span> to the entire table until you are low in life. Then bring out Repay in Kind. Make them pay for not allowing you to heal up. Now, it simply is a matter of playing your hand with the cards you have pulled with Greed. More likely than not, you will have some immediate life gains available to you.
@@ -201,7 +201,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section id="cardupgrades" className="py-16 px-12 mt-40">
+        <section id="cardupgrades" className="py-16 px-5 md:px-12 mt-16 md:mt-40">
           <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
             CARD UPGRADES
           </h2>
@@ -211,11 +211,11 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section id="cardupgrades" className="py-16 px-12 mt-40">
+        <section id="cardupgrades" className="py-16 px-5 md:px-12 mt-16 md:mt-40">
           <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
             FUTURE BUILDS
           </h2>
-          <div className="flex flex-row gap-8 mt-40 p-16 flex-wrap justify-center md:justify-ceter flex-1 scale-150">
+          <div className="flex flex-row gap-4 md:gap-8 mt-10 md:mt-40 p-4 md:p-16 flex-wrap justify-center flex-1 md:scale-150">
             <CardGetter query="Flubs, the Fool" />
             <CardGetter query="Giada, Font of Hope" />
             <CardGetter query="Yshtola, Night's Blessed" />

@@ -25,7 +25,8 @@ export default function CardDisplay({
         alt={card.name}
         width={200}
         height={280}
-        className="rounded-lg shadow-lg hover:scale-110 transition-transform duration-300"
+        sizes="(min-width: 768px) 200px, 130px"
+        className="w-[130px] md:w-[200px] h-auto rounded-lg shadow-lg hover:scale-110 transition-transform duration-300"
       />
     </a>
   );
