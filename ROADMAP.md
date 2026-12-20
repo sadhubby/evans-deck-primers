@@ -9,8 +9,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 0 | Upgrade Next.js (Vercel deploys failing) | `fix/upgrade-nextjs` | none | [x] |
 | 1 | Always dark (remove light mode) | `fix/always-dark` | none | [x] |
 | 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [x] |
-| 3 | Local card data and images | `feat/local-card-data` | none | [~] |
-| 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [ ] |
+| 3 | Local card data and images | `feat/local-card-data` | none | [x] |
+| 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [~] |
 | 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [ ] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
@@ -199,19 +199,41 @@ Visitors only ever load files from our own site. Scryfall is called only when yo
 *Start from `main` after item 3 is merged.*
 
 ### Problem
-Each type is one non-wrapping row (`flex justify-center`). Wide rows are wider than the screen, for example Creature at 1,896px in a 1,280px space. The page root has `overflow-x-hidden`, so the cut-off cards can't be reached.
+*(Corrected after item 3. The first review measured this with placeholder boxes, which can't shrink.)*
+Each type is one non-wrapping row (`flex justify-center`). With real card images, a row that doesn't fit makes its cards **shrink** rather than overflow. Measured card widths on `main`:
+
+| Width | Artifact (9) | Creature (18) | Instant (15) | Enchantment (10) | Sorcery (12) | Land (4) |
+|---|---|---|---|---|---|---|
+| 1440px | 199 | **132** | 145 | 186 | 165 | 200 |
+| 1024px | 153 | **108** | 117 | 144 | 131 | 200 |
+| 768px | 124 | **94** | 100 | 118 | 109 | 200 |
+
+So card sizes differ from type to type, and on smaller screens cards get very small.
 
 ### Changes
-`krrik-primer/src/app/components/cardGallery.tsx` only:
-- **Row:** `flex justify-center` becomes `flex flex-wrap justify-center gap-y-6 pl-16`.
-- **Card:** replace the conditional `${idx > 0 ? "-ml-16" : ""}` with `-ml-16` on **every** card.
-  - Why: with wrapping, the first card of the 2nd and later lines would otherwise get no overlap and stick out. Putting `-ml-16` on every card, balanced by `pl-16` on the row, makes every line start and centre the same way.
-- The hover zoom (`hover:scale-125 hover:z-20`) and the 200×280 size stay as they are.
+`krrik-primer/src/app/components/cardGallery.tsx` only.
+
+**First attempt, as planned:** `flex flex-wrap` on the row and `-ml-16` on every card. Every card stays 200px, but flexbox can't even out its lines. At 1440px Artifact became **8 + 1** (one card alone), Enchantment 8 + 2, and Creature 8 + 8 + 2.
+
+**Final approach: balanced lines.**
+- **Row:** the cards are `inline-block`s in a centred block with `text-wrap: balance`. That is the CSS rule for evening out lines of text, and it works the same on inline boxes. The browser then spreads each type evenly over as few lines as fit, at every screen width.
+- **Spacing:** `text-[0px]` makes the spaces between cards zero-width while keeping them as wrap points. `pl-16` offsets each line's first `-ml-16`. `my-3` on the cards, cancelled at the top and bottom by `-my-3` on the row, gives a 24px gap only between lines.
+- **Fallback:** browsers without `text-wrap: balance`, or blocks over the browser's line limit (Chrome balances up to 6 lines), fall back to ordinary wrapping, the "first attempt" above. Nothing breaks.
+- The hover zoom (`hover:scale-125 hover:z-20`), the overlap (`-ml-16`) and the 200×280 size stay as they are.
+
+Cards per line after this change:
+
+| Width | Artifact | Creature | Instant | Enchantment | Sorcery | Land |
+|---|---|---|---|---|---|---|
+| 1440px | 5+4 | 6+6+6 | 8+7 | 5+5 | 6+6 | 4 |
+| 1024px | 5+4 | 5+5+4+4 | 5+5+5 | 5+5 | 4+4+4 | 4 |
+| 768px | 3+3+3 | 4+4+4+3+3 | 4+4+4+3 | 4+3+3 | 4+4+4 | 4 |
 
 ### Done when
-- [ ] At 1440px, 1024px and 768px wide, no row's width is greater than its container, and all 68 cards are fully visible.
-- [ ] Rows that already fit (Land, Artifact) look the same as before.
-- [ ] Hovering a card still lifts it above its neighbours, including across wrapped lines.
+- [x] At 1440px, 1024px and 768px wide, every card is 200px wide and fully on screen. All 68 cards are visible.
+- [x] Lines are balanced (no single leftover card) and centred: measured 0px off-centre on every line.
+- [x] Rows that already fit look the same as before: the Land row's positions, size and spacing are identical to `main`.
+- [x] Hovering a card still lifts it above its neighbours, including the line below.
 
 ---
 

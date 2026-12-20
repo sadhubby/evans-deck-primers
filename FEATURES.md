@@ -150,6 +150,8 @@ While the site ran locally, **every card image loaded through `next/image` faile
 - **Effect:** a few visitors at once, or one visitor refreshing, can trigger 429s. The gallery degrades card by card, but **one failed request makes the whole mana curve show "Error loading mana curve data"**, because it uses `Promise.all`. Every deck you add multiplies the requests.
 
 ### 4.3 Gallery rows are wider than the screen and get clipped **[verified]**
+> **Correction (after roadmap item 3):** these widths were measured while card images were failing and the gallery showed fixed-size placeholder boxes. With real images, a row that doesn't fit makes its cards **shrink** instead (Creature cards are 132px wide at 1440px), so nothing is clipped on desktop. ROADMAP.md item 4 has the corrected measurements and the fix.
+
 - Each type's cards sit in one non-wrapping row (`flex justify-center`, `-ml-16` overlap). Measured widths at desktop 1440px, inside a 1,280px area:
 
   | Row | Cards | Row width |
