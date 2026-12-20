@@ -16,26 +16,34 @@ export default function CardGallery() {
       {Object.entries(grouped).map(([type, group]) => (
         <div key={type} className="text-center">
           <h2 className="text-3xl font-bold text-white mb-6">{type}</h2>
-          <div className="flex justify-center">
+          {/*
+            Cards are inline blocks in a centred line box so `text-wrap: balance` can spread them
+            evenly over the lines (9 cards -> 5 + 4, not 8 + 1). text-[0px] makes the spaces between
+            cards zero-width while keeping them as wrap points. pl-16 offsets each line's first -ml-16,
+            and -my-3 cancels the cards' my-3 at the top and bottom, so only gaps between lines remain.
+          */}
+          <div className="text-center text-[0px] leading-none [text-wrap:balance] pl-16 -my-3">
             {group.map((card, idx) => (
-              <div
-                key={`${card.id}-${idx}`}
-                className={`relative transition-transform duration-300 hover:scale-125 hover:z-20 ${idx > 0 ? "-ml-16" : ""}`}
-              >
-                <a
-                  href={card.scryfallUri}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <React.Fragment key={`${card.id}-${idx}`}>
+                {idx > 0 && " "}
+                <div
+                  className="relative inline-block align-top my-3 -ml-16 transition-transform duration-300 hover:scale-125 hover:z-20"
                 >
-                  <Image
-                    src={card.image}
-                    alt={card.name}
-                    width={200}
-                    height={280}
-                    className="rounded-lg shadow-lg"
-                  />
-                </a>
-              </div>
+                  <a
+                    href={card.scryfallUri}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Image
+                      src={card.image}
+                      alt={card.name}
+                      width={200}
+                      height={280}
+                      className="rounded-lg shadow-lg"
+                    />
+                  </a>
+                </div>
+              </React.Fragment>
             ))}
           </div>
         </div>
