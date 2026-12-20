@@ -41,7 +41,7 @@ Every Vercel deploy has failed since at least commit `3dc4a08`, including a docs
 ### Done when
 - [x] `npm audit --omit=dev` shows no critical advisories. 6 went down to 2, and the 2 left are the PostCSS issue below.
 - [x] Type check and build pass. Screenshots are pixel-identical to `main`.
-- [ ] The Vercel preview deploy for the PR passes.
+- [x] The Vercel preview deploy for the PR passes (PR #3).
 
 ---
 
