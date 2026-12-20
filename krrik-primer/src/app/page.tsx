@@ -4,6 +4,7 @@ import ScrollIndicator from "./components/scrollIndicator";
 import CardGallery from "./components/cardGallery";
 import ManaCurve from "./components/manaCurve";
 import CardGetter from "./components/cardGetter";
+import { getDeck } from "../../lib/cards";
 
 export const metadata: Metadata = { title: "K'rrik Primer by: moonberry" };
 
@@ -102,7 +103,7 @@ export default function Home() {
           <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
             MANA CURVE
           </h2>
-          <ManaCurve />
+          <ManaCurve cards={getDeck().map(({ name, cmc, typeLine }) => ({ name, cmc, typeLine }))} />
 
         </section>
         <section id="setupscombosstrats" className="py-16 px-12 mt-40">
