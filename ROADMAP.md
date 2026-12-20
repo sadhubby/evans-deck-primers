@@ -12,7 +12,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 3 | Local card data and images | `feat/local-card-data` | none | [x] |
 | 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [x] |
 | 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [x] |
-| 6 | Multi-deck structure | `feat/multi-deck` | 5 merged | [~] |
+| 6 | Multi-deck structure | `feat/multi-deck` | 5 merged | [x] |
+| 7 | Upgrade to Next.js 16 | `chore/upgrade-nextjs-16` | 6 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -308,8 +309,28 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ---
 
+## 7. Upgrade to Next.js 16: `chore/upgrade-nextjs-16`
+*From the Later list. Clears the last production audit finding (PostCSS inside Next.js).*
+
+### Changes (from the official v16 upgrade guide, checked against this project)
+- **Packages:** `next` 15.5.31 → **16.5.3**, `react` / `react-dom` → **19.3.1**, `eslint-config-next` → **16.5.3**, `@types/react` / `@types/react-dom` → latest 19.x. `@eslint/eslintrc` is removed, because nothing uses it any more.
+- **`next lint` is removed in v16:**
+  - the `lint` script is now `eslint .`
+  - `eslint.config.mjs` uses the native flat configs (`eslint-config-next/core-web-vitals` and `/typescript`) instead of `FlatCompat`, and ignores `.next/` and build output
+- **Turbopack is the default:** `--turbopack` removed from the `dev` script.
+- **`tsconfig.json`:** Next.js itself set `jsx` to `react-jsx` and added `.next/dev/types/**/*.ts` on the first build. Kept, since it would redo them anyway.
+- **Not affected here:** async `params` (the deck page already awaits them), default image quality 75 (the only one used), no image query strings, no middleware, webpack config, AMP or runtime config. `devIndicators: false` is still valid.
+
+### Done when
+- [x] `npm audit --omit=dev`: **0 vulnerabilities** (was 2).
+- [x] `npm run lint` checks all 20 source files with the stricter React Hooks v7 rules active, and passes. Type check and build pass.
+- [x] `/` and `/decks/krrik` match the Next.js 15 screenshots at 1440px and 390px: same sizes, under 1% of pixels changed, each by at most 1/255 (rounding noise).
+- [x] On `next start`: routes (200 / 200 / 404 / 307), the image optimizer (card and hero 200), click-through and curve all work. 0 Scryfall requests, 0 console errors.
+
+---
+
 ## Later (not yet planned in detail)
-- [ ] Upgrade to Next.js 16. The one remaining audit finding (PostCSS, used only at build time inside Next.js) is fixed only there. It's a major version, so it needs its own branch and testing.
+- [ ] Update Tailwind CSS (development only). `npm audit` (all dependencies) flags `tar` inside `@tailwindcss/oxide` 4.1.12. It's a build-time tool, not shipped to visitors, and `main` already had it. Updating Tailwind can change the generated CSS, so it needs its own screenshot comparison.
 - [ ] Use Scryfall's `type_line` for gallery grouping too, so there is one type source.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
