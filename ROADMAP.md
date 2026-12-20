@@ -13,7 +13,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [x] |
 | 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [x] |
 | 6 | Multi-deck structure | `feat/multi-deck` | 5 merged | [x] |
-| 7 | Upgrade to Next.js 16 | `chore/upgrade-nextjs-16` | 6 merged | [~] |
+| 7 | Upgrade to Next.js 16 | `chore/upgrade-nextjs-16` | 6 merged | [x] |
+| 8 | Update Tailwind CSS | `chore/update-tailwind` | 7 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -330,8 +331,21 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ---
 
+## 8. Update Tailwind CSS: `chore/update-tailwind`
+*From the Later list. Clears the last development-only audit finding (`tar` inside `@tailwindcss/oxide`).*
+
+### Changes
+- `tailwindcss` and `@tailwindcss/postcss` 4.1.12 → **4.3.5**, a minor update within v4 with no migration needed. The ranges are now `^4.3.5`.
+
+### Done when
+- [x] `npm audit` (all dependencies) and `npm audit --omit=dev`: **0 vulnerabilities**. `tar` is no longer installed.
+- [x] `/` and `/decks/krrik`, full page at 1440px and 390px, built with `next build` and served with `next start`: **pixel-identical** to `main`.
+- [x] Generated CSS: 22,839 → 23,064 bytes. The diff is almost all whitespace formatting, plus Tailwind's own base-style tweaks (a longer fallback font list, and the focus ring skipping iframes). Neither applies to this site.
+- [x] Type check, lint and build pass.
+
+---
+
 ## Later (not yet planned in detail)
-- [ ] Update Tailwind CSS (development only). `npm audit` (all dependencies) flags `tar` inside `@tailwindcss/oxide` 4.1.12. It's a build-time tool, not shipped to visitors, and `main` already had it. Updating Tailwind can change the generated CSS, so it needs its own screenshot comparison.
 - [ ] Use Scryfall's `type_line` for gallery grouping too, so there is one type source.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
