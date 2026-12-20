@@ -14,7 +14,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [x] |
 | 6 | Multi-deck structure | `feat/multi-deck` | 5 merged | [x] |
 | 7 | Upgrade to Next.js 16 | `chore/upgrade-nextjs-16` | 6 merged | [x] |
-| 8 | Update Tailwind CSS | `chore/update-tailwind` | 7 merged | [~] |
+| 8 | Update Tailwind CSS | `chore/update-tailwind` | 7 merged | [x] |
+| 9 | Rename to Evan's Decks' Primers, new home page | `feat/index-redesign` | 8 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -345,10 +346,28 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ---
 
+## 9. Rename and new home page: `feat/index-redesign`
+*Requested after item 8.*
+
+### Changes
+- Site name is now **Evan's Decks' Primers**: home page heading, default tab title, `package.json` name, and the Scryfall User-Agent (now taken from `package.json`). New `content/site.ts` holds the name, description and banner setting.
+- **Banner:** commander art in 4 slanted, blurred slices with thin seam lines; the seams draw in once on load (none with reduced motion). Built from each deck's `heroImage`, cycling with different zooms while there are fewer than 4 decks. Set `site.heroImage` to use a ready-made image instead.
+- **Deck table:** one row per deck. Columns are: art; commander name, bracket (5 pips plus "Bracket N") and tags; one-liner in italic, like flavor text. On phones the columns stack. The whole row links to the primer, with a visible keyboard focus outline.
+- Type: IM Fell English (Google Fonts via `next/font`) for the banner title, commander names and one-liners.
+- `DeckInfo` gains `bracket`, `tags` and `oneLiner`. K'rrik's primer now renders its TAGS line from them, with the same text as before.
+
+### Done when
+- [x] `/` at 1440, 800 and 390px: no sideways scroll, 0 console errors; clicking the row opens `/decks/krrik`.
+- [x] `/decks/krrik` text unchanged (TAGS line identical).
+- [x] Type check, lint and build pass.
+
+---
+
 ## Later (not yet planned in detail)
 - [ ] Use Scryfall's `type_line` for gallery grouping too, so there is one type source.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
 - [ ] Tap-to-zoom for cards on touch screens.
 - [ ] Tablet (768–1023px): combo cards go 1 per line next to the text in the two-column layout. Consider stacking the text above the cards until `lg:`.
+- [ ] Rename the GitHub repo (still `krrik-primer`) if wanted; Vercel follows the rename.
 - [ ] Replace the one-line root `README.md` (item 6 replaced the app's README and the default metadata).

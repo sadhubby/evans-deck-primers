@@ -26,6 +26,12 @@ export interface DeckInfo {
   /** Hero background image under /public, e.g. "/decks/krrik/hero.webp". */
   heroImage: string;
   heroAlt: string;
+  /** Commander bracket, 1 to 5. Shown on the home page and in the primer's tags line. */
+  bracket: 1 | 2 | 3 | 4 | 5;
+  /** Short tags, e.g. ["Budget", "Life Gain"]. Shown on the home page and in the primer. */
+  tags: string[];
+  /** One sentence about the deck, shown on the home page. */
+  oneLiner: string;
   /** Total cards excluding the commander (99 for Commander). Cards not listed are counted as basic lands. */
   deckSize: number;
   /** The decklist, without the commander and without basic lands. */
