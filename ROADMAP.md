@@ -374,7 +374,7 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ### Done when
 - [x] Type check, lint and build pass from the repo root; `npm run sync-cards` leaves the card data unchanged.
-- [ ] Vercel preview passes after the Root Directory change.
+- [x] Vercel preview passes from the repo root.
 
 ---
 
