@@ -9,6 +9,9 @@ export const deck: DeckInfo = {
   description: "A mono-black K'rrik, Son of Yawgmoth Commander primer: paying life, gaining life, combos and statistics.",
   heroImage: "/decks/krrik/hero.webp",
   heroAlt: "Krrik",
+  bracket: 3,
+  tags: ["cEDH", "Budget", "Self-Damage", "Life Gain"],
+  oneLiner: "Pay life, gain life, kill all that stands in your way.",
   deckSize: 99,
   // Not listed: the commander, and basic lands (deckSize minus this list = 31 Swamps).
   cards: [

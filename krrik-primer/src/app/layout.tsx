@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { site } from "../../content/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,8 +15,8 @@ const geistMono = Geist_Mono({
 
 // Defaults for every page; each deck page sets its own title and description from its deck.ts.
 export const metadata: Metadata = {
-  title: "Commander Primers by: moonberry",
-  description: "Commander deck primers by moonberry: decklists, combos, strategies and statistics.",
+  title: site.title,
+  description: site.description,
 };
 
 export default function RootLayout({

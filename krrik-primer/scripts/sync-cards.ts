@@ -24,7 +24,7 @@ const DECKS_DIR = join(ROOT, "content/decks");
 
 const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
 // Scryfall requires a descriptive User-Agent and an Accept header on every request.
-const HEADERS = { "User-Agent": `krrik-primer/${pkg.version}`, Accept: "application/json" };
+const HEADERS = { "User-Agent": `${pkg.name}/${pkg.version}`, Accept: "application/json" };
 const DELAY_MS = 100; // Scryfall asks for 50-100 ms between requests
 const COLLECTION_LIMIT = 75; // max identifiers per /cards/collection request
 

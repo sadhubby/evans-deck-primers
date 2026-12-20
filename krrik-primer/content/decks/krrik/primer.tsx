@@ -23,7 +23,7 @@ export default function Primer() {
         </p>
       </div>
       <div className="max-w-4xl mx-auto">
-        <p className="text-lg md:text-xl lg:text-xl text-gray-300 text-justify font-bold">TAGS: Bracket 3, cEDH, Budget, Self-Damage, Life Gain</p>
+        <p className="text-lg md:text-xl lg:text-xl text-gray-300 text-justify font-bold">TAGS: Bracket {deck.bracket}, {deck.tags.join(", ")}</p>
       </div>
     </section>
     <section id="WhyK'rrik" className="py-16 md:py-24 lg:py-32 px-5 flex flex-col md:flex-row items-start mt-16 md:mt-40 gap-8">
