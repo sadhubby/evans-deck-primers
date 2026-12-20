@@ -319,6 +319,7 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
   - `eslint.config.mjs` uses the native flat configs (`eslint-config-next/core-web-vitals` and `/typescript`) instead of `FlatCompat`, and ignores `.next/` and build output
 - **Turbopack is the default:** `--turbopack` removed from the `dev` script.
 - **`tsconfig.json`:** Next.js itself set `jsx` to `react-jsx` and added `.next/dev/types/**/*.ts` on the first build. Kept, since it would redo them anyway.
+- **`AGENTS.md` turned off:** Next.js 16's `next dev` writes `AGENTS.md` (notes for AI coding assistants). Per your decision it isn't committed, and `next.config.ts` sets `agentRules: false` (docs pointer) and `experimental.agentUpgrade: false` (upgrade reminders). Both are needed, and `next dev` no longer creates the file.
 - **Not affected here:** async `params` (the deck page already awaits them), default image quality 75 (the only one used), no image query strings, no middleware, webpack config, AMP or runtime config. `devIndicators: false` is still valid.
 
 ### Done when
