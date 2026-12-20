@@ -8,8 +8,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 |---|---|---|---|---|
 | 0 | Upgrade Next.js (Vercel deploys failing) | `fix/upgrade-nextjs` | none | [x] |
 | 1 | Always dark (remove light mode) | `fix/always-dark` | none | [x] |
-| 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [~] |
-| 3 | Local card data and images | `feat/local-card-data` | none | [ ] |
+| 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [x] |
+| 3 | Local card data and images | `feat/local-card-data` | none | [~] |
 | 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [ ] |
 | 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [ ] |
 
@@ -186,12 +186,12 @@ Visitors only ever load files from our own site. Scryfall is called only when yo
 | `page.tsx` | `<ManaCurve />` | `<ManaCurve cards={…} />`. No other changes |
 
 ### Done when
-- [ ] Loading the site makes **0** requests to `api.scryfall.com` and to `cards.scryfall.io`.
-- [ ] All 68 gallery cards and all combo and future-build cards show real images, served through `/_next/image` with status 200.
-- [ ] The mana curve shows at once (no loading text) with the same numbers as before: 99 cards, 3.19 average CMC, 35 lands, curve 4/10/15/11/11/7/7/1/2, 6.42% for the 8-drop.
-- [ ] The gallery groups and orders cards exactly as before.
-- [ ] Running `npm run sync-cards` a second time makes 2 requests and downloads 0 images.
-- [ ] A misspelled `CardGetter` name makes `npm run build` fail with the clear message.
+- [x] Loading the site makes **0** requests to `api.scryfall.com` and to `cards.scryfall.io`.
+- [x] All 68 gallery cards and all combo and future-build cards show real images, served through `/_next/image` with status 200.
+- [x] The mana curve shows at once (no loading text) with the same numbers as before: 99 cards, 3.19 average CMC, 35 lands, curve 4/10/15/11/11/7/7/1/2, 6.42% for the 8-drop.
+- [x] The gallery groups and orders cards exactly as before.
+- [x] Running `npm run sync-cards` a second time makes 2 requests and downloads 0 images.
+- [x] A misspelled `CardGetter` name makes `npm run build` fail with the clear message.
 
 ---
 

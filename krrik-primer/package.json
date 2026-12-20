@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sync-cards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync-cards.ts"
   },
   "dependencies": {
     "next": "15.5.31",

@@ -1,7 +1,13 @@
 'use client';
-import React, { useEffect, useState } from "react";
-import { cardData } from "../../../data/cards";
-import { fetchCardDetails, determineCardType, type ScryfallCard } from "../../../lib/scryfall";
+import React, { useMemo, useState } from "react";
+import { determineCardType } from "../../../lib/cardType";
+
+/** The few fields the curve needs; passed in from page.tsx (card data comes from the repo, not Scryfall). */
+export interface CurveCard {
+  name: string;
+  cmc: number;
+  typeLine: string;
+}
 
 interface ManaCurveItem {
   cmc: number;
@@ -39,114 +45,82 @@ function hypergeometric(successes: number, population: number, draws: number, ne
 
 const DECK_SIZE = 99;
 
-export default function ManaCurve() {
-  const [manaCurveData, setManaCurveData] = useState<ManaCurveItem[]>([]);
-  const [deckStats, setDeckStats] = useState<DeckStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [selectedCmc, setSelectedCmc] = useState<number | null>(null);
-  const [onCurveChance, setOnCurveChance] = useState<number | null>(null);
+function calculateManaCurve(cardDetails: CurveCard[]): { manaCurveData: ManaCurveItem[]; deckStats: DeckStats } {
+  const curveMap: { [cmc: number]: ManaCurveItem } = {};
+  const typeCounts: { [type: string]: number } = {};
 
-  useEffect(() => {
-    async function calculateManaCurve() {
-      try {
-        const cardDetails = await Promise.all(
-          cardData.map(card => fetchCardDetails(card))
-        );
+  cardDetails.forEach((card) => {
+    const cmc = card.cmc;
+    const cardType = determineCardType(card.typeLine);
 
-        const curveMap: { [cmc: number]: ManaCurveItem } = {};
-        const typeCounts: { [type: string]: number } = {};
-
-        cardDetails.forEach((card) => {
-          const cmc = card.cmc;
-          const cardType = determineCardType(card.type_line);
-
-          if (!curveMap[cmc]) {
-            curveMap[cmc] = { cmc, count: 0, cards: [], typeBreakdown: {} };
-          }
-          curveMap[cmc].count++;
-          curveMap[cmc].cards.push(card.name);
-          curveMap[cmc].typeBreakdown[cardType] =
-            (curveMap[cmc].typeBreakdown[cardType] || 0) + 1;
-
-          typeCounts[cardType] = (typeCounts[cardType] || 0) + 1;
-        });
-
-        const curveData = Object.values(curveMap).sort((a, b) => a.cmc - b.cmc);
-
-        const explicitCount = cardDetails.length;
-
-        const inferredSwamps = DECK_SIZE - explicitCount;
-
-        const explicitLands = cardDetails.filter(
-          (c) => determineCardType(c.type_line) === "Land"
-        ).length;
-        const totalLands = explicitLands + inferredSwamps;
-
-        const totalCards = DECK_SIZE; // Always 99 after inferring
-        const totalCmc = cardDetails.reduce((sum, card) => sum + card.cmc, 0);
-        const averageCmc = totalCmc / explicitCount;
-
-        setManaCurveData(curveData);
-        setDeckStats({
-          totalCards,
-          averageCmc: parseFloat(averageCmc.toFixed(2)),
-          typeDistribution: typeCounts,
-          totalLands,
-        });
-
-        const highestCmcWithCards = curveData.reduce((max, item) =>
-          item.count > 0 ? Math.max(max, item.cmc) : max, 0
-        );
-        if (highestCmcWithCards > 0) {
-          setSelectedCmc(highestCmcWithCards);
-        }
-
-      } catch (error) {
-        console.error("Error calculating mana curve:", error);
-      } finally {
-        setLoading(false);
-      }
+    if (!curveMap[cmc]) {
+      curveMap[cmc] = { cmc, count: 0, cards: [], typeBreakdown: {} };
     }
+    curveMap[cmc].count++;
+    curveMap[cmc].cards.push(card.name);
+    curveMap[cmc].typeBreakdown[cardType] =
+      (curveMap[cmc].typeBreakdown[cardType] || 0) + 1;
 
-    calculateManaCurve();
-  }, []);
+    typeCounts[cardType] = (typeCounts[cardType] || 0) + 1;
+  });
 
-  useEffect(() => {
-    if (selectedCmc !== null && deckStats) {
-      const turn = selectedCmc;
-      const draws = 7 + (turn - 1);
-      const neededLands = turn;
+  const manaCurveData = Object.values(curveMap).sort((a, b) => a.cmc - b.cmc);
 
-      const chance = hypergeometric(
-        deckStats.totalLands,
-        DECK_SIZE,
-        draws,
-        neededLands
-      ) * 100;
+  const explicitCount = cardDetails.length;
 
-      setOnCurveChance(parseFloat(chance.toFixed(2)));
-    }
+  // Cards not listed in data/cards.ts are assumed to be basic Swamps.
+  const inferredSwamps = DECK_SIZE - explicitCount;
+
+  const explicitLands = cardDetails.filter(
+    (c) => determineCardType(c.typeLine) === "Land"
+  ).length;
+  const totalLands = explicitLands + inferredSwamps;
+
+  const totalCards = DECK_SIZE; // Always 99 after inferring
+  const totalCmc = cardDetails.reduce((sum, card) => sum + card.cmc, 0);
+  const averageCmc = totalCmc / explicitCount;
+
+  return {
+    manaCurveData,
+    deckStats: {
+      totalCards,
+      averageCmc: parseFloat(averageCmc.toFixed(2)),
+      typeDistribution: typeCounts,
+      totalLands,
+    },
+  };
+}
+
+export default function ManaCurve({ cards }: { cards: CurveCard[] }) {
+  const { manaCurveData, deckStats } = useMemo(() => calculateManaCurve(cards), [cards]);
+
+  // Highest CMC is selected by default
+  const [selectedCmc, setSelectedCmc] = useState<number | null>(() => {
+    const highest = manaCurveData.reduce((max, item) =>
+      item.count > 0 ? Math.max(max, item.cmc) : max, 0
+    );
+    return highest > 0 ? highest : null;
+  });
+
+  const onCurveChance = useMemo(() => {
+    if (selectedCmc === null) return null;
+    const turn = selectedCmc;
+    const draws = 7 + (turn - 1);
+    const neededLands = turn;
+
+    const chance = hypergeometric(
+      deckStats.totalLands,
+      DECK_SIZE,
+      draws,
+      neededLands
+    ) * 100;
+
+    return parseFloat(chance.toFixed(2));
   }, [selectedCmc, deckStats]);
 
   const handleCmcClick = (cmc: number) => {
     setSelectedCmc(cmc);
   };
-
-  if (loading) {
-    return (
-      <div className="bg-[#3D3D3D] p-6 rounded-lg shadow-lg text-center">
-        <div className="text-white">Loading mana curve data...</div>
-      </div>
-    );
-  }
-
-  if (!deckStats) {
-    return (
-      <div className="bg-[#3D3D3D] p-6 rounded-lg shadow-lg text-center">
-        <div className="text-white">Error loading mana curve data</div>
-      </div>
-    );
-  }
 
   const maxCount = Math.max(...manaCurveData.map(item => item.count));
 
