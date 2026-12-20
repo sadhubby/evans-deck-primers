@@ -1,11 +1,12 @@
 import React from "react";
 import Image from "next/image";
 import { getDeck, type DeckCard } from "../../../lib/cards";
+import type { DeckInfo } from "../../../lib/decks";
 
 // Server component: the decklist and its images come from the repo (npm run sync-cards), not from Scryfall.
-export default function CardGallery() {
-  // Group cards by their type from data/cards.ts, in decklist order
-  const grouped = getDeck().reduce((acc: Record<string, DeckCard[]>, card) => {
+export default function CardGallery({ deck }: { deck: DeckInfo }) {
+  // Group cards by their type from the deck's deck.ts, in decklist order
+  const grouped = getDeck(deck.cards).reduce((acc: Record<string, DeckCard[]>, card) => {
     if (!acc[card.type]) acc[card.type] = [];
     acc[card.type].push(card);
     return acc;

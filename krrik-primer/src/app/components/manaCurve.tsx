@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from "react";
 import { determineCardType } from "../../../lib/cardType";
 
-/** The few fields the curve needs; passed in from page.tsx (card data comes from the repo, not Scryfall). */
+/** The few fields the curve needs; passed in by the deck's primer (card data comes from the repo, not Scryfall). */
 export interface CurveCard {
   name: string;
   cmc: number;
@@ -43,9 +43,7 @@ function hypergeometric(successes: number, population: number, draws: number, ne
   return probability;
 }
 
-const DECK_SIZE = 99;
-
-function calculateManaCurve(cardDetails: CurveCard[]): { manaCurveData: ManaCurveItem[]; deckStats: DeckStats } {
+function calculateManaCurve(cardDetails: CurveCard[], deckSize: number): { manaCurveData: ManaCurveItem[]; deckStats: DeckStats } {
   const curveMap: { [cmc: number]: ManaCurveItem } = {};
   const typeCounts: { [type: string]: number } = {};
 
@@ -68,15 +66,15 @@ function calculateManaCurve(cardDetails: CurveCard[]): { manaCurveData: ManaCurv
 
   const explicitCount = cardDetails.length;
 
-  // Cards not listed in data/cards.ts are assumed to be basic Swamps.
-  const inferredSwamps = DECK_SIZE - explicitCount;
+  // Cards not listed in the deck's deck.ts are counted as basic lands.
+  const inferredBasics = deckSize - explicitCount;
 
   const explicitLands = cardDetails.filter(
     (c) => determineCardType(c.typeLine) === "Land"
   ).length;
-  const totalLands = explicitLands + inferredSwamps;
+  const totalLands = explicitLands + inferredBasics;
 
-  const totalCards = DECK_SIZE; // Always 99 after inferring
+  const totalCards = deckSize; // listed cards + inferred basics
   const totalCmc = cardDetails.reduce((sum, card) => sum + card.cmc, 0);
   const averageCmc = totalCmc / explicitCount;
 
@@ -91,8 +89,8 @@ function calculateManaCurve(cardDetails: CurveCard[]): { manaCurveData: ManaCurv
   };
 }
 
-export default function ManaCurve({ cards }: { cards: CurveCard[] }) {
-  const { manaCurveData, deckStats } = useMemo(() => calculateManaCurve(cards), [cards]);
+export default function ManaCurve({ cards, deckSize }: { cards: CurveCard[]; deckSize: number }) {
+  const { manaCurveData, deckStats } = useMemo(() => calculateManaCurve(cards, deckSize), [cards, deckSize]);
 
   // Highest CMC is selected by default
   const [selectedCmc, setSelectedCmc] = useState<number | null>(() => {
@@ -110,13 +108,13 @@ export default function ManaCurve({ cards }: { cards: CurveCard[] }) {
 
     const chance = hypergeometric(
       deckStats.totalLands,
-      DECK_SIZE,
+      deckSize,
       draws,
       neededLands
     ) * 100;
 
     return parseFloat(chance.toFixed(2));
-  }, [selectedCmc, deckStats]);
+  }, [selectedCmc, deckStats, deckSize]);
 
   const handleCmcClick = (cmc: number) => {
     setSelectedCmc(cmc);

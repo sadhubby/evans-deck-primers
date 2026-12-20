@@ -3,7 +3,7 @@
 //   public/cards/<id>.jpg       card images, served and optimized by Next.js
 // Visitors then never contact Scryfall.
 //
-// Run it whenever the decklist or a <CardGetter query="..."> changes:
+// Run it whenever a deck.ts card list or a <CardGetter query="..."> changes:
 //   npm run sync-cards            fetch data, download missing images
 //   npm run sync-cards -- --prune also delete images no card uses any more
 //
@@ -12,13 +12,15 @@
 import { readFile, writeFile, readdir, mkdir, access, unlink } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cardData } from "../data/cards.ts";
+import { pathToFileURL } from "node:url";
 import { normalizeCardName } from "../lib/cardName.ts";
+import type { DeckInfo } from "../lib/decks.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_JSON = join(ROOT, "data/generated/cards.json");
 const IMG_DIR = join(ROOT, "public/cards");
-const SRC_DIR = join(ROOT, "src");
+const SRC_DIRS = [join(ROOT, "src"), join(ROOT, "content")];
+const DECKS_DIR = join(ROOT, "content/decks");
 
 const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
 // Scryfall requires a descriptive User-Agent and an Accept header on every request.
@@ -61,7 +63,19 @@ export interface StoredCard {
   imageHeight: number;
 }
 
-// 1. Collect every card name the site uses.
+// 1. Collect every card name the site uses: every deck's list, plus every <CardGetter query="...">.
+async function loadDecks(): Promise<DeckInfo[]> {
+  const decks: DeckInfo[] = [];
+  for (const entry of await readdir(DECKS_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const file = join(DECKS_DIR, entry.name, "deck.ts");
+    if (!(await access(file).then(() => true, () => false))) continue;
+    const mod = (await import(pathToFileURL(file).href)) as { deck: DeckInfo };
+    decks.push(mod.deck);
+  }
+  return decks;
+}
+
 async function findCardGetterNames(dir: string): Promise<string[]> {
   const names: string[] = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -75,10 +89,13 @@ async function findCardGetterNames(dir: string): Promise<string[]> {
   return names;
 }
 
-const requested = [...cardData.map((c) => c.scryfallQuery), ...(await findCardGetterNames(SRC_DIR))];
+const decks = await loadDecks();
+const getterNames = (await Promise.all(SRC_DIRS.map(findCardGetterNames))).flat();
+const requested = [...decks.flatMap((d) => d.cards.map((c) => c.scryfallQuery)), ...getterNames];
 // Unique by normalized name, keeping the first spelling seen.
 const unique = new Map<string, string>();
 for (const n of requested) if (!unique.has(normalizeCardName(n))) unique.set(normalizeCardName(n), n);
+console.log(`${decks.length} deck(s): ${decks.map((d) => d.slug).join(", ")}`);
 console.log(`${requested.length} card references, ${unique.size} unique cards`);
 
 // 2. Resolve names with as few requests as possible.
