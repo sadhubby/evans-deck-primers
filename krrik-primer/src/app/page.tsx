@@ -4,7 +4,7 @@ import { decks } from "../../content/decks";
 import { site } from "../../content/site";
 import IndexHero from "./components/indexHero";
 
-// Home page: a banner, then one row per deck in content/decks/index.ts, linking to /decks/<slug>.
+// Home page: a banner, then a 3-column grid with one cell per deck in content/decks/index.ts, linking to /decks/<slug>.
 export default function Home() {
   return (
     <div className="font-sans min-h-screen overflow-x-hidden">
@@ -15,44 +15,35 @@ export default function Home() {
       />
 
       <main className="max-w-6xl mx-auto px-5 pt-10 pb-24 md:pt-16 md:pb-32">
-        <ul className="border-t border-white/15">
+        <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 md:grid-cols-3">
           {decks.map((deck) => (
-            <li
-              key={deck.slug}
-              className="group relative grid gap-5 md:gap-8 py-6 md:py-8 border-b border-white/15 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,1fr)] md:items-center transition-colors hover:bg-white/[0.03] focus-within:bg-white/[0.03]"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-sm">
+            <li key={deck.slug} className="group relative">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
                 <Image
                   src={deck.heroImage}
                   alt=""
                   fill
-                  sizes="(min-width: 768px) 240px, 100vw"
-                  className="object-cover brightness-90 transition-[filter] duration-300 group-hover:brightness-110"
+                  sizes="(min-width: 768px) 360px, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-
-              <div>
-                <h2 className="font-display text-3xl md:text-4xl leading-tight text-[#EDEDED]">
-                  <Link
-                    href={`/decks/${deck.slug}`}
-                    className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-white"
-                  >
-                    {deck.commander}
-                  </Link>
-                </h2>
-                <Bracket level={deck.bracket} />
-                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Tags">
-                  {deck.tags.map((tag) => (
-                    <li key={tag} className="rounded-full border border-white/25 px-3 py-0.5 text-sm text-[#C8C8C8]">
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <p className="font-display italic text-xl md:text-2xl leading-snug text-[#BDBDBD] max-w-[32ch] [text-wrap:balance]">
-                {deck.oneLiner}
-              </p>
+              <h2 className="mt-4 text-2xl font-bold text-white">
+                <Link
+                  href={`/decks/${deck.slug}`}
+                  className="outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-white"
+                >
+                  {deck.commander}
+                </Link>
+              </h2>
+              <Bracket level={deck.bracket} />
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label="Tags">
+                {deck.tags.map((tag) => (
+                  <li key={tag} className="rounded-full border border-white/25 px-3 py-0.5 text-sm text-gray-300">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 italic text-gray-400 [text-wrap:pretty]">{deck.oneLiner}</p>
             </li>
           ))}
         </ul>
@@ -64,7 +55,7 @@ export default function Home() {
 // "Bracket 3" with five pips, filled up to the level, so decks compare at a glance.
 function Bracket({ level }: { level: number }) {
   return (
-    <p className="mt-3 flex items-center gap-3 text-sm text-[#9A9A9A]">
+    <p className="mt-2 flex items-center gap-3 text-sm text-gray-400">
       <span className="flex gap-1" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((n) => (
           <span

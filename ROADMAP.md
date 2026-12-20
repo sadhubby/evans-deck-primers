@@ -351,13 +351,12 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ### Changes
 - Site name is now **Evan's Decks' Primers**: home page heading, default tab title, `package.json` name, and the Scryfall User-Agent (now taken from `package.json`). New `content/site.ts` holds the name, description and banner setting.
-- **Banner:** commander art in 4 slanted, blurred slices with thin seam lines; the seams draw in once on load (none with reduced motion). Built from each deck's `heroImage`, cycling with different zooms while there are fewer than 4 decks. Set `site.heroImage` to use a ready-made image instead.
-- **Deck table:** one row per deck. Columns are: art; commander name, bracket (5 pips plus "Bracket N") and tags; one-liner in italic, like flavor text. On phones the columns stack. The whole row links to the primer, with a visible keyboard focus outline.
-- Type: IM Fell English (Google Fonts via `next/font`) for the banner title, commander names and one-liners.
+- **Banner:** 4 slanted, blurred slices with thin seam lines that draw in once on load (none with reduced motion). Each of the first 4 decks fills one slice with its `heroImage`, centred in that slice; slices without a deck yet are grey placeholders labelled "Commander 2", "Commander 3", "Commander 4". Set `site.heroImage` to use a ready-made image instead. Title in Geist bold, the same font as the deck pages.
+- **Deck grid:** 3 columns (2 on small tablets, 1 on phones), one cell per deck: commander art, commander name, bracket (5 pips plus "Bracket N"), tags and one-liner. The whole cell links to the primer, with a visible keyboard focus outline.
 - `DeckInfo` gains `bracket`, `tags` and `oneLiner`. K'rrik's primer now renders its TAGS line from them, with the same text as before.
 
 ### Done when
-- [x] `/` at 1440, 800 and 390px: no sideways scroll, 0 console errors; clicking the row opens `/decks/krrik`.
+- [x] `/` at 1440 and 390px: no sideways scroll, 0 console errors; clicking the cell opens `/decks/krrik`. A 3-deck grid checked by copying the cell in the browser.
 - [x] `/decks/krrik` text unchanged (TAGS line identical).
 - [x] Type check, lint and build pass.
 

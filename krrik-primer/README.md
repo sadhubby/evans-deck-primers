@@ -33,7 +33,7 @@ The site never calls Scryfall while someone is visiting. Card data and images ar
    - `slug`: the same name as the folder.
    - `commander`, `title`, `byline`, `metaTitle`, `description`.
    - `heroImage`: put the art in `public/decks/<slug>/` and use `/decks/<slug>/hero.webp` (any image type works).
-   - `bracket` (1–5), `tags` and `oneLiner`: shown in the deck's row on the home page.
+   - `bracket` (1–5), `tags` and `oneLiner`: shown in the deck's cell on the home page.
    - `deckSize`: 99 for Commander. Cards not listed are counted as basic lands in the mana curve.
    - `cards`: every card except the commander and basic lands. `type` is the gallery group it appears under.
 3. **Rewrite `primer.tsx`** with the new primer's sections. It works the same way as K'rrik's: plain JSX with `<CardGetter query="Card Name" />` for card images, `<CardGallery deck={deck} />` for the decklist, and `<ManaCurve … />` for the curve.
@@ -43,7 +43,7 @@ The site never calls Scryfall while someone is visiting. Card data and images ar
 
 ## Home page banner
 
-The banner is built from every deck's `heroImage`: four slanted, blurred slices. To use your own picture instead, put it in `public/` and set `heroImage` in `content/site.ts`, for example `"/home-hero.webp"`. A wide image (about 2400 × 1300) works best; the title sits over its lower left.
+The banner has four slanted, blurred slices: the first four decks' `heroImage`s, in the order of `content/decks/index.ts`. Until there are four decks, the empty slices are grey placeholders. To use your own picture instead, put it in `public/` and set `heroImage` in `content/site.ts`, for example `"/home-hero.webp"`. A wide image (about 2400 × 1300) works best; the title sits over its lower left.
 
 ## Changing a deck
 
