@@ -11,7 +11,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [x] |
 | 3 | Local card data and images | `feat/local-card-data` | none | [x] |
 | 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [x] |
-| 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [~] |
+| 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [x] |
+| 6 | Multi-deck structure | `feat/multi-deck` | 5 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -278,12 +279,40 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ---
 
+## 6. Multi-deck structure: `feat/multi-deck`
+*Start from `main` after item 5 is merged.*
+
+### Decisions (by you)
+- **Home page:** `/` becomes a deck index, and each primer lives at `/decks/<slug>`. K'rrik moves to `/decks/krrik`.
+- **Writing primers:** a TSX file per deck, written the same way as K'rrik's page today.
+- **Scope:** structure only. K'rrik moves in unchanged, and a README explains how to add the next deck.
+
+### Changes
+- **`content/decks/<slug>/deck.ts`:** a deck's metadata: slug, commander, hero title, byline, page title, description, hero image, deck size, and decklist. Its type is `DeckInfo` in `lib/decks.ts`. K'rrik's list moved here from `data/cards.ts`, which is deleted.
+- **`content/decks/<slug>/primer.tsx`:** every section below the hero. K'rrik's is today's `page.tsx` content moved over unchanged, except the `post.jpg` path and passing the deck to the gallery and curve.
+- **`content/decks/index.ts`:** the list of decks, in home-page order, plus `getDeckBySlug`.
+- **`src/app/decks/[slug]/page.tsx`:** one prebuilt static page per deck (`generateStaticParams`, `dynamicParams = false`, so unknown slugs return 404). Title and description come from `deck.ts`.
+- **`src/app/components/deckHero.tsx`:** the hero, unchanged markup, fed from `deck.ts`.
+- **`src/app/page.tsx`:** the new home page. A "PRIMERS" heading plus one card per deck (hero art, title, commander), in the site's existing style.
+- **`CardGallery` / `getDeck`:** take a deck instead of reading K'rrik's list. **`ManaCurve`** takes `deckSize`: "cards not listed are basic lands" replaces the hard-coded 99 and Swamps.
+- **`npm run sync-cards`:** loads every `content/decks/*/deck.ts` and scans `src/` and `content/` for `<CardGetter>`. The card pool stays shared: a card used by several decks is stored once.
+- **Images:** moved to `public/decks/krrik/hero.webp` and `post.jpg`.
+- **Redirect and metadata:** `/decks` redirects to `/`. The site-wide default title and description replace "Create Next App".
+- **`krrik-primer/README.md`:** rewritten, with an "Adding a deck" how-to.
+
+### Done when
+- [x] `/decks/krrik` is pixel-identical to the old `/` at 1440px and 390px (full page), with the same page title.
+- [x] `/` lists the decks, and clicking K'rrik's card opens `/decks/krrik`. `/decks/<unknown>` returns 404, and `/decks` redirects to `/`.
+- [x] `npm run sync-cards` finds the deck and makes 2 requests, and the card data is unchanged.
+- [x] Type check, lint and build pass.
+
+---
+
 ## Later (not yet planned in detail)
 - [ ] Upgrade to Next.js 16. The one remaining audit finding (PostCSS, used only at build time inside Next.js) is fixed only there. It's a major version, so it needs its own branch and testing.
-- [ ] Multi-deck structure: `/decks/[slug]` routes and per-deck content folders (FEATURES.md §5). Item 3's sync script and `lib/cards.ts` are built so they can take a deck name later.
 - [ ] Use Scryfall's `type_line` for gallery grouping too, so there is one type source.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
 - [ ] Tap-to-zoom for cards on touch screens.
 - [ ] Tablet (768–1023px): combo cards go 1 per line next to the text in the two-column layout. Consider stacking the text above the cards until `lg:`.
-- [ ] Set real site metadata in `layout.tsx` and replace the boilerplate READMEs.
+- [ ] Replace the one-line root `README.md` (item 6 replaced the app's README and the default metadata).

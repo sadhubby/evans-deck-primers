@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Commander primers
 
-## Getting Started
+A Next.js site of Commander deck primers. The home page (`/`) lists every deck, and each primer lives at `/decks/<slug>`, for example `/decks/krrik`.
 
-First, run the development server:
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build; fails if a card name isn't synced (see below)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it's organised
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+content/decks/
+├── index.ts              # the list of decks (order = order on the home page)
+└── krrik/
+    ├── deck.ts           # title, commander, hero image, deck size, decklist
+    └── primer.tsx        # the primer's sections below the hero
+public/decks/krrik/       # that deck's images (hero art, other pictures)
+public/cards/             # card images, shared by all decks   ┐ written by
+data/generated/cards.json # card details, shared by all decks  ┘ npm run sync-cards
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The site never calls Scryfall while someone is visiting. Card data and images are fetched once by `npm run sync-cards` and committed to the repo.
 
-## Learn More
+## Adding a deck
 
-To learn more about Next.js, take a look at the following resources:
+1. **Make the folder.** Copy `content/decks/krrik/` to `content/decks/<slug>/`. The slug becomes the URL, so use lowercase letters, digits and dashes, for example `atraxa`.
+2. **Edit `deck.ts`:**
+   - `slug`: the same name as the folder.
+   - `commander`, `title`, `byline`, `metaTitle`, `description`.
+   - `heroImage`: put the art in `public/decks/<slug>/` and use `/decks/<slug>/hero.webp` (any image type works).
+   - `deckSize`: 99 for Commander. Cards not listed are counted as basic lands in the mana curve.
+   - `cards`: every card except the commander and basic lands. `type` is the gallery group it appears under.
+3. **Rewrite `primer.tsx`** with the new primer's sections. It works the same way as K'rrik's: plain JSX with `<CardGetter query="Card Name" />` for card images, `<CardGallery deck={deck} />` for the decklist, and `<ManaCurve … />` for the curve.
+4. **Register it** in `content/decks/index.ts`: import its `deck` and `Primer`, and add `{ ...deck, Primer }` to the `decks` list.
+5. **Fetch its cards:** run `npm run sync-cards`. It reads every deck and every `<CardGetter>`, and downloads only images it doesn't have yet.
+6. **Check it:** run `npm run build`, open `/` and `/decks/<slug>`, then commit everything, including `data/generated/` and `public/cards/`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Changing a deck
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Edit its `deck.ts` card list or a `<CardGetter>`, then run `npm run sync-cards` and commit the result. After removing cards, `npm run sync-cards -- --prune` deletes images that no deck uses any more.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+If you misspell a card name, `npm run build` stops with `Card "…" is not in data/generated/cards.json`. Fix the spelling and run `npm run sync-cards` again.

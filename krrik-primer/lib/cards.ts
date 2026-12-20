@@ -2,7 +2,7 @@
 // Nothing here calls Scryfall; visitors only ever load files from this site.
 
 import generated from "../data/generated/cards.json";
-import { cardData } from "../data/cards";
+import type { DeckEntry } from "./decks";
 import { normalizeCardName } from "./cardName";
 
 export interface CardInfo {
@@ -17,7 +17,7 @@ export interface CardInfo {
   imageHeight: number;
 }
 
-/** A decklist entry joined with its card data. `type` is the hand-written type from data/cards.ts. */
+/** A decklist entry joined with its card data. `type` is the hand-written gallery group from the deck's deck.ts. */
 export interface DeckCard extends CardInfo {
   type: string;
 }
@@ -40,7 +40,7 @@ export function getCard(name: string): CardInfo {
   return card;
 }
 
-/** The decklist from data/cards.ts, in its original order, each entry with its card data. */
-export function getDeck(): DeckCard[] {
-  return cardData.map((entry) => ({ ...getCard(entry.scryfallQuery), type: entry.type }));
+/** A deck's card list (from its deck.ts), in its original order, each entry with its card data. */
+export function getDeck(entries: DeckEntry[]): DeckCard[] {
+  return entries.map((entry) => ({ ...getCard(entry.scryfallQuery), type: entry.type }));
 }
