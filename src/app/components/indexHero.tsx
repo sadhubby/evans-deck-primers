@@ -8,6 +8,13 @@ const SLANT = 7;
 // Placeholder slices until there are 4 decks: slightly different greys so the cuts still show.
 const PLACEHOLDER_TONES = ["#1c1c1c", "#141414", "#202020", "#181818"];
 
+// Labels sit 18% down; at that height each seam has shifted right by SLANT * (1 - 2 * 0.18).
+const LABEL_Y = 0.18;
+function labelLeft(l: number, r: number) {
+  const shift = SLANT * (1 - 2 * LABEL_Y);
+  return (Math.max(l + shift, 0) + Math.min(r + shift, 100)) / 2;
+}
+
 // Home page banner: one slanted, blurred slice of commander art per deck (the first 4 decks),
 // with placeholder slices for the rest. Pass `image` to show one ready-made banner instead.
 export default function IndexHero({ title, arts, image }: { title: string; arts: Art[]; image?: string | null }) {
@@ -48,8 +55,8 @@ export default function IndexHero({ title, arts, image }: { title: string; arts:
                 </div>
               ) : (
                 <span
-                  className="absolute top-[38%] -translate-x-1/2 whitespace-nowrap text-[11px] sm:text-sm text-white/25"
-                  style={{ left: `${(Math.max(l, 0) + Math.min(r, 100)) / 2 + SLANT * 0.24}%` }}
+                  className="absolute top-[18%] -translate-x-1/2 whitespace-nowrap text-[11px] sm:text-sm text-white/25"
+                  style={{ left: `${labelLeft(l, r)}%` }}
                 >
                   Commander {i + 1}
                 </span>
@@ -75,12 +82,11 @@ export default function IndexHero({ title, arts, image }: { title: string; arts:
       {/* Fade into the page so the title reads and the banner has no hard bottom edge. */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/40 to-transparent" />
 
-      <div className="absolute inset-x-0 bottom-0">
-        <div className="max-w-6xl mx-auto px-5 pb-10 md:pb-16">
-          <h1 className="text-white font-bold text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[1.05] max-w-[12ch]">
-            {title}
-          </h1>
-        </div>
+      {/* Centred like the deck pages' hero title. */}
+      <div className="absolute inset-0 flex items-center justify-center p-5 text-center">
+        <h1 className="text-white font-bold text-4xl md:text-6xl lg:text-7xl xl:text-[120px] leading-[1.05] px-4">
+          {title}
+        </h1>
       </div>
     </header>
   );

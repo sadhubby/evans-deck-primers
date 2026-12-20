@@ -1,4 +1,4 @@
-# Evan's Decks' Primers
+# Evan's Deck Primers
 
 A Next.js site of Commander deck primers. The home page (`/`) lists every deck, and each primer lives at `/decks/<slug>`, for example `/decks/krrik`.
 
