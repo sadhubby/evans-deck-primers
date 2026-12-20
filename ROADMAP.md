@@ -6,7 +6,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 
 | # | Item | Branch | Depends on | Status |
 |---|---|---|---|---|
-| 1 | Always dark (remove light mode) | `fix/always-dark` | none | [ ] |
+| 1 | Always dark (remove light mode) | `fix/always-dark` | none | [~] |
 | 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [ ] |
 | 3 | Local card data and images | `feat/local-card-data` | none | [ ] |
 | 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [ ] |
@@ -44,8 +44,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 Nothing else changes. No component or font changes.
 
 ### Done when
-- [ ] Screenshots with the browser set to light mode and to dark mode are identical, at desktop and phone sizes.
-- [ ] Dark mode looks the same as before this branch.
+- [x] Screenshots with the browser set to light mode and to dark mode are identical, at desktop and phone sizes.
+- [x] Dark mode looks the same as before this branch.
 
 ---
 
