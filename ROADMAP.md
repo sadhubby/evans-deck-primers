@@ -15,7 +15,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 6 | Multi-deck structure | `feat/multi-deck` | 5 merged | [x] |
 | 7 | Upgrade to Next.js 16 | `chore/upgrade-nextjs-16` | 6 merged | [x] |
 | 8 | Update Tailwind CSS | `chore/update-tailwind` | 7 merged | [x] |
-| 9 | Rename to Evan's Decks' Primers, new home page | `feat/index-redesign` | 8 merged | [~] |
+| 9 | Rename to Evan's Decks' Primers, new home page | `feat/index-redesign` | 8 merged | [x] |
+| 10 | Move the app to the repo root | `chore/move-app-to-root` | 9 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -55,7 +56,7 @@ Every Vercel deploy has failed since at least commit `3dc4a08`, including a docs
 `globals.css` sets `--background: #ffffff` on `:root`, and switches to `#0A0A0A` only inside `@media (prefers-color-scheme: dark)`. Visitors whose device is in light mode get a white page, and the white text (gallery type headings, curve labels, hero subtitle) disappears.
 
 ### Changes
-`krrik-primer/src/app/globals.css` only:
+`src/app/globals.css` only:
 ```css
 :root {
   --background: #0A0A0A;
@@ -82,7 +83,7 @@ A dot grid like a dotted journal page, across the whole site. Layers, from botto
 3. all content: text, images, panels
 
 ### Approach
-Pure CSS on `body` in `krrik-primer/src/app/globals.css`, with no images, no extra elements and no JavaScript.
+Pure CSS on `body` in `src/app/globals.css`, with no images, no extra elements and no JavaScript.
 - A `body` background is painted beneath all page content by definition, so the dots can never cover text or images, and no `z-index` is needed.
 - Because the body background fills the whole canvas, the dots cover the full page height, not just the first screen.
 
@@ -149,7 +150,7 @@ Visitors only ever load files from our own site. Scryfall is called only when yo
 
 ### Changes
 
-**a) Sync script: `krrik-primer/scripts/sync-cards.ts`** (runs on Node 26 with no extra tooling: `node scripts/sync-cards.ts`)
+**a) Sync script: `scripts/sync-cards.ts`** (runs on Node 26 with no extra tooling: `node scripts/sync-cards.ts`)
 - **Inputs:**
   - The decklist from `data/cards.ts`.
   - Every `<CardGetter query="…">` name found by scanning `src/**/*.tsx`, so combo and future-build cards are picked up without keeping a second list.
@@ -157,7 +158,7 @@ Visitors only ever load files from our own site. Scryfall is called only when yo
   - Look up the unique names with `POST https://api.scryfall.com/cards/collection`, at most 75 per request, which is 2 requests today.
   - For any name that comes back `not_found` (for example the double-faced Starscream, as written), fall back to `GET /cards/named?exact=…`, one request at a time, 100ms apart.
   - If a name is still missing, the script exits with an error that lists it.
-- **Headers on every request:** `User-Agent: krrik-primer/<package.json version>` and `Accept: application/json` (or `*/*` for images).
+- **Headers on every request:** `User-Agent: <package.json name>/<package.json version>` and `Accept: application/json` (or `*/*` for images).
 - **Images:**
   - For each card, take `image_uris.normal`, or `card_faces[0].image_uris.normal` for double-faced cards.
   - Download it to `public/cards/<scryfall-id>.jpg` (488×680), **skipping files that already exist**, 100ms between downloads.
@@ -173,7 +174,7 @@ Visitors only ever load files from our own site. Scryfall is called only when yo
 - Add `"sync-cards": "node scripts/sync-cards.ts"` to `package.json`.
 - Run it once and commit the results: about 85 images, about 6 MB.
 
-**b) Data access: `krrik-primer/lib/cards.ts`** (new, server-side)
+**b) Data access: `lib/cards.ts`** (new, server-side)
 - `type CardInfo` is the one card type, replacing the three `ScryfallCard` interfaces.
 - `getCard(name)` reads the generated JSON by normalized name. If the card is missing, it **throws** `Card "X" is not in data/generated/cards.json, run npm run sync-cards`, so `npm run build` fails instead of shipping a broken card.
 - `getDeck()` returns the decklist entries from `data/cards.ts`, each joined with its `CardInfo`. The hand-written `type` is kept for gallery grouping, so the gallery groups exactly as it does today.
@@ -215,7 +216,7 @@ Each type is one non-wrapping row (`flex justify-center`). With real card images
 So card sizes differ from type to type, and on smaller screens cards get very small.
 
 ### Changes
-`krrik-primer/src/app/components/cardGallery.tsx` only.
+`src/app/components/cardGallery.tsx` only.
 
 **First attempt, as planned:** `flex flex-wrap` on the row and `-ml-16` on every card. Every card stays 200px, but flexbox can't even out its lines. At 1440px Artifact became **8 + 1** (one card alone), Enchantment 8 + 2, and Creature 8 + 8 + 2.
 
@@ -301,7 +302,7 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 - **`npm run sync-cards`:** loads every `content/decks/*/deck.ts` and scans `src/` and `content/` for `<CardGetter>`. The card pool stays shared: a card used by several decks is stored once.
 - **Images:** moved to `public/decks/krrik/hero.webp` and `post.jpg`.
 - **Redirect and metadata:** `/decks` redirects to `/`. The site-wide default title and description replace "Create Next App".
-- **`krrik-primer/README.md`:** rewritten, with an "Adding a deck" how-to.
+- **`README.md`** (then in the app subfolder): rewritten, with an "Adding a deck" how-to.
 
 ### Done when
 - [x] `/decks/krrik` is pixel-identical to the old `/` at 1440px and 390px (full page), with the same page title.
@@ -362,11 +363,26 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 
 ---
 
+## 10. Move the app to the repo root: `chore/move-app-to-root`
+*Requested after item 9: the `krrik-primer/` folder held the whole site, not the K'rrik primer, which was confusing.*
+
+### Changes
+- Everything in `krrik-primer/` moved up to the repo root (`git mv`, so history follows). Each deck is still its own folder: `content/decks/<slug>/` and `public/decks/<slug>/`.
+- The app's README replaces the one-line root README.
+- `package.json` name: `evan-deck-primers` → `evans-deck-primers`, to match the wanted Vercel address.
+- **Vercel (done in the dashboard, not in code):** Settings → Build and Deployment → Root Directory cleared (was `krrik-primer`). Project renamed to `evans-deck-primers`, and `evans-deck-primers.vercel.app` added under Domains.
+
+### Done when
+- [x] Type check, lint and build pass from the repo root; `npm run sync-cards` leaves the card data unchanged.
+- [ ] Vercel preview passes after the Root Directory change.
+
+---
+
 ## Later (not yet planned in detail)
 - [ ] Use Scryfall's `type_line` for gallery grouping too, so there is one type source.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
 - [ ] Correct card names to their official spellings: Gray Merchant of Asphodel, Kaya's Ghostform, Y'shtola, Night's Blessed.
 - [ ] Tap-to-zoom for cards on touch screens.
 - [ ] Tablet (768–1023px): combo cards go 1 per line next to the text in the two-column layout. Consider stacking the text above the cards until `lg:`.
-- [ ] Rename the GitHub repo (still `krrik-primer`) if wanted; Vercel follows the rename.
-- [ ] Replace the one-line root `README.md` (item 6 replaced the app's README and the default metadata).
+- [ ] Rename the GitHub repo (still `krrik-primer`) if wanted; GitHub redirects the old URL and Vercel stays connected.
+- [x] Replace the one-line root `README.md` (done in item 10).

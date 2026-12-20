@@ -14,10 +14,10 @@ A review of the K'rrik primer site as it stands (v0.1.1). It lists what the site
 | UI | React 19.1, Tailwind CSS v4 |
 | Language | TypeScript 5 |
 | Card data source | [Scryfall API](https://scryfall.com/docs/api), called from the browser |
-| Images | `next/image`, remote host `cards.scryfall.io` allowed in [next.config.ts](krrik-primer/next.config.ts) |
+| Images | `next/image`, remote host `cards.scryfall.io` allowed in [next.config.ts](next.config.ts) |
 | Fonts | Geist / Geist Mono via `next/font`, Bebas Neue via a Google Fonts CSS import |
 
-The app lives in the `krrik-primer/` subfolder. The repo root holds only this file and a one-line `README.md`.
+At the time of this review the app lived in a `krrik-primer/` subfolder; it has since moved to the repo root (ROADMAP item 10). The tree below is the layout as reviewed.
 
 ```
 krrik-primer/
@@ -40,7 +40,7 @@ krrik-primer/
 
 ## 2. Feature inventory
 
-### 2.1 Page sections ([page.tsx](krrik-primer/src/app/page.tsx))
+### 2.1 Page sections ([page.tsx](src/app/page.tsx))
 
 A single long page. Every section's text is written straight into the JSX.
 
@@ -58,12 +58,12 @@ A single long page. Every section's text is written straight into the JSX.
 
 ### 2.2 Components
 
-#### `ScrollIndicator` ([components/scrollIndicator.tsx](krrik-primer/src/app/components/scrollIndicator.tsx))
+#### `ScrollIndicator` ([components/scrollIndicator.tsx](src/app/components/scrollIndicator.tsx))
 - Client component. Shows "Start reading below" and a bouncing arrow 2 seconds after load.
 - Hides for good on the first scroll.
 - Not tied to any deck, so it can be reused as is.
 
-#### `CardGallery` ([components/cardGallery.tsx](krrik-primer/src/app/components/cardGallery.tsx))
+#### `CardGallery` ([components/cardGallery.tsx](src/app/components/cardGallery.tsx))
 - Client component. Imports `cardData` directly from `data/cards.ts`.
 - Fetches every card with `GET /cards/named?exact=…`, one request per card, all at once (`Promise.all`).
 - Handles double-faced cards by falling back to `card_faces[0].image_uris`.
@@ -71,13 +71,13 @@ A single long page. Every section's text is written straight into the JSX.
 - Shows cards as an overlapping fan (`-ml-16`). Hovering zooms a card (`scale-125`), and clicking opens its Scryfall page.
 - If a fetch or image fails, it shows a grey placeholder with the card name. One bad card does not break the gallery.
 
-#### `CardGetter` ([components/cardGetter.tsx](krrik-primer/src/app/components/cardGetter.tsx))
+#### `CardGetter` ([components/cardGetter.tsx](src/app/components/cardGetter.tsx))
 - Client component. Props: `query` (exact card name) and an optional `linkOverride` (custom link target, added in `6b86dad`).
 - Fetches one card, shows a 200×280 image with hover zoom, and links to Scryfall or to the override.
 - Shows "Loading …" text while fetching and a grey placeholder on error.
 - Not tied to any deck, so it can be reused as is.
 
-#### `ManaCurve` ([components/manaCurve.tsx](krrik-primer/src/app/components/manaCurve.tsx))
+#### `ManaCurve` ([components/manaCurve.tsx](src/app/components/manaCurve.tsx))
 - Client component. Imports `cardData` directly and fetches each card through `lib/scryfall.ts` (`?fuzzy=` lookup).
 - **Bar chart** of card count by CMC. Each bar has a tooltip listing the cards, and clicking a bar selects that CMC. The highest CMC is selected by default.
 - **On-curve chance**: a hypergeometric probability of having at least *N* lands by turn *N*, with draws = 7 + (N − 1), so it assumes you are on the draw. Mana rocks are not counted as sources.
@@ -86,11 +86,11 @@ A single long page. Every section's text is written straight into the JSX.
 - **Basic land inference**: `DECK_SIZE = 99`. Anything not in `cards.ts` is assumed to be a basic land: 99 − 68 = **31 inferred Swamps**, plus the 4 listed non-basic lands = **35 lands**. **[verified]** The running site shows: 99 total cards, average CMC 3.19, 35 lands, curve 0:4 · 1:10 · 2:15 · 3:11 · 4:11 · 5:7 · 6:7 · 7:1 · 8:2, and 6.42% for the default 8-drop.
 - If **any** card fetch fails, the whole component shows "Error loading mana curve data", because `Promise.all` rejects.
 
-#### `lib/scryfall.ts` ([lib/scryfall.ts](krrik-primer/lib/scryfall.ts))
+#### `lib/scryfall.ts` ([lib/scryfall.ts](lib/scryfall.ts))
 - `fetchCardDetails(card)` returns `{ id, name, cmc, type_line, colors, color_identity, mana_cost }`.
 - `determineCardType(typeLine)` returns the first match in this order: Creature, Instant, Sorcery, Enchantment, Artifact, Planeswalker, Land, Other. An artifact creature counts as a Creature.
 
-### 2.3 Data model ([data/cards.ts](krrik-primer/data/cards.ts))
+### 2.3 Data model ([data/cards.ts](data/cards.ts))
 
 ```ts
 export interface Card { scryfallQuery: string; type: string; }
@@ -101,7 +101,7 @@ export const cardData = [ { id: 1, scryfallQuery: "Bolas's Citadel", type: "Arti
 - The commander and the basic lands are **not** listed. The mana curve fills in the basics.
 - `id` is not part of the `Card` interface, and `cardData` is not typed as `Card[]`.
 
-### 2.4 Global styling ([globals.css](krrik-primer/src/app/globals.css))
+### 2.4 Global styling ([globals.css](src/app/globals.css))
 - Dark background `#0A0A0A` under `prefers-color-scheme: dark`. In light mode the background is white, while sections assume white text.
 - Accent purple `#4B0082` (selected mana-curve bar). Panels use `#2D2D2D` / `#3D3D3D`.
 - A `--font-title` (Bebas Neue) variable is defined, but no class uses it.
