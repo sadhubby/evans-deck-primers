@@ -6,6 +6,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 
 | # | Item | Branch | Depends on | Status |
 |---|---|---|---|---|
+| 0 | Upgrade Next.js (Vercel deploys failing) | `fix/upgrade-nextjs` | none | [x] |
 | 1 | Always dark (remove light mode) | `fix/always-dark` | none | [x] |
 | 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [~] |
 | 3 | Local card data and images | `feat/local-card-data` | none | [ ] |
@@ -23,6 +24,24 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
    - The item's own "Done when" checks pass, run in headless Chromium against `next dev` and screenshotted.
 5. Commit with a conventional message (`fix: …` / `feat: …`), push, and open a pull request against `main` listing what was checked.
 6. **You review and merge.** Then tick the status in this table.
+
+---
+
+## 0. Upgrade Next.js: `fix/upgrade-nextjs`
+*Added after the plan was written: urgent, because nothing can deploy.*
+
+### Problem
+Every Vercel deploy has failed since at least commit `3dc4a08`, including a docs-only commit and production `main`. `next 15.4.6` has critical advisories, among them a remote-code-execution flaw in React Server Components (GHSA-9qr9-h5gf-34mp), and Vercel blocks deploys of affected versions.
+
+### Changes
+- `next` 15.4.6 → **15.5.31**, `react` / `react-dom` 19.1.0 → **19.1.10**, `eslint-config-next` → **15.5.31**. Pinned exactly, as before.
+- `npm audit fix` (non-breaking, lockfile only) for packages Next.js pulls in: `sharp`, `nanoid`, `source-map-js`, `semver`.
+- No source code changes.
+
+### Done when
+- [x] `npm audit --omit=dev` shows no critical advisories. 6 went down to 2, and the 2 left are the PostCSS issue below.
+- [x] Type check and build pass. Screenshots are pixel-identical to `main`.
+- [x] The Vercel preview deploy for the PR passes (PR #3).
 
 ---
 
@@ -231,6 +250,7 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 ---
 
 ## Later (not yet planned in detail)
+- [ ] Upgrade to Next.js 16. The one remaining audit finding (PostCSS, used only at build time inside Next.js) is fixed only there. It's a major version, so it needs its own branch and testing.
 - [ ] Multi-deck structure: `/decks/[slug]` routes and per-deck content folders (FEATURES.md §5). Item 3's sync script and `lib/cards.ts` are built so they can take a deck name later.
 - [ ] Use Scryfall's `type_line` for gallery grouping too, so there is one type source.
 - [ ] Delete the unused `src/app/scrollIndicator.tsx`. Fix the duplicate `id="cardupgrades"`. Remove the unused `ScryfallCard` import, which item 3 removes anyway.
