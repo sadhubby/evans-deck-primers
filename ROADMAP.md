@@ -6,9 +6,9 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 
 | # | Item | Branch | Depends on | Status |
 |---|---|---|---|---|
-| 0 | Upgrade Next.js (Vercel deploys failing) | `fix/upgrade-nextjs` | none | [~] |
-| 1 | Always dark (remove light mode) | `fix/always-dark` | none | [~] |
-| 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [ ] |
+| 0 | Upgrade Next.js (Vercel deploys failing) | `fix/upgrade-nextjs` | none | [x] |
+| 1 | Always dark (remove light mode) | `fix/always-dark` | none | [x] |
+| 2 | Dotted-journal background | `feat/dotted-background` | 1 merged | [~] |
 | 3 | Local card data and images | `feat/local-card-data` | none | [ ] |
 | 4 | Gallery rows wrap | `fix/gallery-wrap` | 3 merged | [ ] |
 | 5 | Mobile layout | `feat/mobile-layout` | 4 merged | [ ] |
@@ -119,10 +119,10 @@ body {
 **Decision for review:** if the mana-curve panel should show dots too, remove its `bg-[#0A0A0A]` in this branch. The default is to keep it solid.
 
 ### Done when
-- [ ] Dots are visible from just below the hero to the bottom of the page, on desktop and on phones.
-- [ ] Dots never appear on top of text, card images or panels. Spot-check the gallery, curve and combos by zooming in on screenshots.
+- [x] Dots are visible from just below the hero to the bottom of the page, on desktop and on phones.
+- [x] Dots never appear on top of text, card images or panels. Spot-check the gallery, curve and combos by zooming in on screenshots.
 - [ ] The dots are subtle: body text contrast is unchanged and the dots don't compete with it. Final opacity is set by eye from screenshots.
-- [ ] Scrolling stays smooth, since there are no extra elements or animations.
+- [x] Scrolling stays smooth, since there are no extra elements or animations.
 
 ---
 

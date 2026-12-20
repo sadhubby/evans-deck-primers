@@ -6,6 +6,11 @@
   --background: #0A0A0A;
   --foreground: #ededed;
   color-scheme: dark;
+
+  /* Dotted-journal background: tune these three to taste. */
+  --dot-color: rgb(255 255 255 / 0.14);
+  --dot-size: 1.2px;   /* dot radius */
+  --dot-gap: 24px;     /* distance between dots (about 5 mm journal spacing) */
 }
 
 @theme inline {
@@ -16,8 +21,20 @@
   --font-title: "Bebas Neue", sans-serif;
 }
 
+/*
+ * Layers, bottom to top: background color, then the dots, then all page content.
+ * A body background is always painted beneath the content, so the dots can never
+ * cover text or images. It also fills the whole page height and scrolls with it, like paper.
+ */
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: radial-gradient(
+    circle,
+    var(--dot-color) var(--dot-size),
+    transparent calc(var(--dot-size) + 0.5px) /* soft edge keeps dots round on any screen */
+  );
+  background-size: var(--dot-gap) var(--dot-gap);
+  background-position: center top;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
