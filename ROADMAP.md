@@ -17,6 +17,7 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 8 | Update Tailwind CSS | `chore/update-tailwind` | 7 merged | [x] |
 | 9 | Rename to Evan's Decks' Primers, new home page | `feat/index-redesign` | 8 merged | [x] |
 | 10 | Move the app to the repo root | `chore/move-app-to-root` | 9 merged | [x] |
+| 11 | Import a deck from an Archidekt/Moxfield export | `feat/import-deck` | 10 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -375,6 +376,23 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 ### Done when
 - [x] Type check, lint and build pass from the repo root; `npm run sync-cards` leaves the card data unchanged.
 - [x] Vercel preview passes from the repo root.
+
+---
+
+## 11. Import a deck: `feat/import-deck`
+*Requested after item 10, to automate adding decks from Archidekt and Moxfield exports.*
+
+### Changes
+- `npm run import-deck -- <slug> <file|->` (`scripts/import-deck.ts`, plain Node like `sync-cards`). Parses Archidekt and Moxfield text exports: quantities with or without `x`, set codes and collector numbers, foil markers, Archidekt categories and colour tags, and section headers (Commander / Deck / Sideboard / Maybeboard).
+- Commander from the export (Archidekt `[Commander]` category or a `Commander` header) or `--commander` (repeatable for partners).
+- Card names and types from Scryfall (batch lookup, fuzzy fallback for typos and double-faced cards); unknown cards stop the import before any file is written.
+- Writes `deck.ts` (cards grouped by type, basics counted in `deckSize`), a starter `primer.tsx`, the commander's art crop as `hero.jpg`, registers the deck, and runs `sync-cards`.
+
+### Done when
+- [x] Archidekt-style sample (commander category, maybeboard, foil, tags, snow basics, a double-faced card): correct list, types and deck size. Moxfield-style sample with `--commander`: sideboard left out.
+- [x] Misspelled card and missing commander both stop with a clear message and write nothing.
+- [x] With two imported test decks: build passes, both primers and the home grid render, banner fills 3 slices. Test decks then removed; card data identical to `main`.
+- [x] Type check and lint pass.
 
 ---
 
