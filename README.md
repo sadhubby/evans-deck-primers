@@ -26,7 +26,25 @@ data/generated/cards.json # card details, shared by all decks  ┘ npm run sync-
 
 The site never calls Scryfall while someone is visiting. Card data and images are fetched once by `npm run sync-cards` and committed to the repo.
 
-## Adding a deck
+## Adding a deck from Archidekt or Moxfield (quickest)
+
+1. Export the deck as text. On Archidekt: Export → Text (keep the categories, so the commander is marked). On Moxfield: Export → Copy as text.
+2. Save it to a file, then run, with the slug you want as the web address:
+   ```bash
+   npm run import-deck -- atraxa decklist.txt
+   ```
+   Or run `npm run import-deck -- atraxa -`, paste the list, and press Ctrl+D.
+   If the export doesn't mark the commander (Moxfield's usually doesn't), add `--commander "Atraxa, Praetors' Voice"`. Repeat the flag for partners.
+3. It looks every card up on Scryfall and then:
+   - writes `content/decks/<slug>/deck.ts` with the decklist and card types filled in
+   - writes a starter `content/decks/<slug>/primer.tsx`
+   - saves the commander's art as `public/decks/<slug>/hero.jpg`
+   - adds the deck to `content/decks/index.ts`
+   - runs `npm run sync-cards`
+   Basic lands are counted in `deckSize` and not listed; sideboard and maybeboard cards are left out. A misspelled card stops the import and is named, so nothing is half-written.
+4. Fill in the TODOs in `deck.ts` (title, bracket, tags, one-liner, description), write the primer, check it with `npm run dev`, and commit.
+
+## Adding a deck by hand
 
 1. **Make the folder.** Copy `content/decks/krrik/` to `content/decks/<slug>/`. The slug becomes the URL, so use lowercase letters, digits and dashes, for example `atraxa`.
 2. **Edit `deck.ts`:**
