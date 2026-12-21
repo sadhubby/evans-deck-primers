@@ -92,12 +92,12 @@ for (const raw of text.split(/\r?\n/)) {
 
   const m = line.match(/^(\d+)\s*x?\s+(.+)$/i);
   if (!m) {
-    // A heading. Archidekt puts its category names ("Draw", "Ramp", "Land" ...) above each group,
+    // A heading. Archidekt puts its category names ("Draw", "Ramp", "Tokens" ...) above each group,
     // sometimes with a count, e.g. "Draw (16)". Anything not listed here is such a category: main deck.
     const header = line.replace(/\s*\(\d+\)\s*$/, "").replace(/[:\s]+$/, "").toLowerCase();
     if (/^commanders?$/.test(header)) section = "commander";
-    else if (/^(sideboard|maybeboard|maybe|considering|companion|tokens?|about)$/.test(header) || header.startsWith("name ")) section = "excluded";
-    else section = "main";
+    else if (/^(sideboard|maybeboard|maybe|considering|companion|about)$/.test(header) || header.startsWith("name ")) section = "excluded";
+    else section = "main"; // cards outside the deck are still caught by Archidekt's {noDeck} below
     continue;
   }
   if (section === "excluded") continue;
