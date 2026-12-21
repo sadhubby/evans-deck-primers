@@ -6,6 +6,8 @@ import type { DeckInfo } from "../../lib/decks";
 
 import { deck as krrik } from "./krrik/deck";
 import KrrikPrimer from "./krrik/primer";
+import { deck as flubs } from "./flubs/deck";
+import FlubsPrimer from "./flubs/primer";
 
 export interface Deck extends DeckInfo {
   Primer: ComponentType;
@@ -13,6 +15,7 @@ export interface Deck extends DeckInfo {
 
 export const decks: Deck[] = [
   { ...krrik, Primer: KrrikPrimer },
+  { ...flubs, Primer: FlubsPrimer },
 ];
 
 export function getDeckBySlug(slug: string): Deck | undefined {
