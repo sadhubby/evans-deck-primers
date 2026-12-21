@@ -11,7 +11,7 @@ export default function Home() {
       <IndexHero
         title={site.title}
         image={site.heroImage}
-        arts={decks.map((d) => ({ src: d.heroImage, alt: d.heroAlt }))}
+        arts={decks.map((d) => ({ src: d.heroImage, alt: d.heroAlt, focus: d.bannerFocus }))}
       />
 
       <main className="max-w-6xl mx-auto px-5 pt-10 pb-24 md:pt-16 md:pb-32">
