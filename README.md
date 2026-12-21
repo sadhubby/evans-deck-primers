@@ -28,21 +28,71 @@ The site never calls Scryfall while someone is visiting. Card data and images ar
 
 ## Adding a deck from Archidekt or Moxfield (quickest)
 
-1. Export the deck as text. On Archidekt: Export → Text (keep the categories, so the commander is marked). On Moxfield: Export → Copy as text.
-2. Save it to a file, then run, with the slug you want as the web address:
-   ```bash
-   npm run import-deck -- atraxa decklist.txt
-   ```
-   Or run `npm run import-deck -- atraxa -`, paste the list, and press Ctrl+D.
-   If the export doesn't mark the commander (Moxfield's usually doesn't), add `--commander "Atraxa, Praetors' Voice"`. Repeat the flag for partners.
-3. It looks every card up on Scryfall and then:
-   - writes `content/decks/<slug>/deck.ts` with the decklist and card types filled in
-   - writes a starter `content/decks/<slug>/primer.tsx`
-   - saves the commander's art as `public/decks/<slug>/hero.jpg`
-   - adds the deck to `content/decks/index.ts`
-   - runs `npm run sync-cards`
-   Basic lands are counted in `deckSize` and not listed; sideboard and maybeboard cards are left out. A misspelled card stops the import and is named, so nothing is half-written.
-4. Fill in the TODOs in `deck.ts` (title, bracket, tags, one-liner, description), write the primer, check it with `npm run dev`, and commit.
+### 1. Copy the decklist as text
+
+- **Archidekt:** open the deck → **Export** → choose **Text**, and keep "Include categories" ticked, so the commander is marked → **Copy**.
+- **Moxfield:** open the deck → **More** (or **Export**) → **Export** → **Copy for plain text**, or download the `.txt`.
+
+Either one gives lines like these. Any of these formats works, mixed or not:
+
+```
+1x K'rrik, Son of Yawgmoth (c19) 1 [Commander{top}]
+1x Sol Ring (cmm) 400 [Ramp]
+1 Dark Ritual (STA) 30 *F*
+31 Swamp
+```
+
+### 2. Give it to the import command
+
+In a terminal, in this folder, pick a **slug**: a short lowercase name that becomes the web address, e.g. `teysa` for `/decks/teysa`. Then choose one way:
+
+**Paste it (easiest):**
+```bash
+npm run import-deck -- teysa -
+```
+It says "Paste the decklist…". Paste, press **Enter** so the cursor is on an empty line, then press **Ctrl+D**.
+
+**Or from a file:** save the list as a text file anywhere, e.g. `~/Downloads/teysa.txt`, then:
+```bash
+npm run import-deck -- teysa ~/Downloads/teysa.txt
+```
+Keep the file outside this folder, so it isn't committed by accident.
+
+### 3. How it finds the commander
+
+In this order:
+1. `--commander "Card Name"`, if you give it. It always wins. Repeat it for partners:
+   `npm run import-deck -- tymna-thrasios - --commander "Tymna the Weaver" --commander "Thrasios, Triton Hero"`
+2. The export marks it: Archidekt's `[Commander]` category, or a `Commander` heading line above it.
+3. Neither: it uses the **first card** in the list, or else the **last** one, if that card can be a commander (a legendary creature, or a card that says "can be your commander"). It prints which card it picked, so check that line.
+4. Still none: it stops and lists the cards in your list that could be the commander, with the exact command to rerun.
+
+### 4. What it does
+
+It looks every card up on Scryfall, then:
+- writes `content/decks/<slug>/deck.ts` with the decklist and each card's type filled in
+- writes a starter `content/decks/<slug>/primer.tsx` (introduction, commander card, decklist, mana curve)
+- saves the commander's art as `public/decks/<slug>/hero.jpg`, which shows on the home page and in the banner
+- adds the deck to `content/decks/index.ts`
+- runs `npm run sync-cards` to download the card images
+
+Basic lands (snow-covered included) are counted in `deckSize`, not listed. Sideboard and maybeboard cards are left out.
+
+It stops before writing anything if:
+- a card name is misspelled (it names the card)
+- the slug is taken
+- the commander can't be found
+
+Lines that aren't cards, such as a deck name, are skipped and listed at the end.
+
+### 5. Finish it
+
+1. Fill in the TODOs it prints, in `deck.ts`: `title`, `bracket`, `tags`, `oneLiner`, `description`.
+2. Write the primer in `primer.tsx`.
+3. Run `npm run dev` and check http://localhost:3000 and `/decks/<slug>`.
+4. Commit everything, including `data/generated/`, `public/cards/` and `public/decks/<slug>/`.
+
+To start over, delete `content/decks/<slug>/` and `public/decks/<slug>/`, remove its two lines from `content/decks/index.ts`, and run the import again.
 
 ## Adding a deck by hand
 

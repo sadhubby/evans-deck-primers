@@ -17,7 +17,8 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` merged
 | 8 | Update Tailwind CSS | `chore/update-tailwind` | 7 merged | [x] |
 | 9 | Rename to Evan's Decks' Primers, new home page | `feat/index-redesign` | 8 merged | [x] |
 | 10 | Move the app to the repo root | `chore/move-app-to-root` | 9 merged | [x] |
-| 11 | Import a deck from an Archidekt/Moxfield export | `feat/import-deck` | 10 merged | [~] |
+| 11 | Import a deck from an Archidekt/Moxfield export | `feat/import-deck` | 10 merged | [x] |
+| 12 | Import: guess an unmarked commander; README steps | `feat/import-deck-commander-guess` | 11 merged | [~] |
 
 **Why this order:** items 1 and 2 are small and touch only `globals.css`. Item 2 starts after item 1 is merged, because both edit the same `:root` / `body` rules. Item 3 rewrites `cardGallery.tsx` and `cardGetter.tsx`, so items 4 and 5, which change those same files, start from `main` *after* item 3 is merged. That way the branches never conflict.
 
@@ -392,6 +393,20 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 - [x] Archidekt-style sample (commander category, maybeboard, foil, tags, snow basics, a double-faced card): correct list, types and deck size. Moxfield-style sample with `--commander`: sideboard left out.
 - [x] Misspelled card and missing commander both stop with a clear message and write nothing.
 - [x] With two imported test decks: build passes, both primers and the home grid render, banner fills 3 slices. Test decks then removed; card data identical to `main`.
+- [x] Type check and lint pass.
+
+---
+
+## 12. Import: unmarked commander: `feat/import-deck-commander-guess`
+*Requested after item 11: exports that just list the commander first.*
+
+### Changes
+- No `--commander` and nothing in the export marks it: use the first card, or else the last, if it can be a commander (legendary creature, or "can be your commander"). The pick is printed. If neither fits, stop and list the cards that could be the commander.
+- `--commander` naming a card that can't normally be a commander: imported, with a note.
+- README: exact steps for copying the list from Archidekt/Moxfield, pasting or using a file, and how the commander is found.
+
+### Done when
+- [x] Commander first, commander last (after a blank line), a planeswalker that can be a commander, no candidate at either end (error lists Ayara), Archidekt category, `--commander` override, pasted input: all behave as described. Test decks removed; working tree clean.
 - [x] Type check and lint pass.
 
 ---

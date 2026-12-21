@@ -4,7 +4,9 @@
 //   npm run import-deck -- <slug> -                  (paste the list, then press Ctrl+D)
 //
 // Options:
-//   --commander "Name"   who the commander is, if the export doesn't say (repeat for partners)
+//   --commander "Name"   who the commander is (repeat for partners). Without it: the export's
+//                        [Commander] category or "Commander" heading, else the first or last
+//                        card if it can be a commander.
 //   --no-sync            skip running npm run sync-cards at the end
 //
 // It creates content/decks/<slug>/deck.ts (decklist with card types from Scryfall) and a starter
@@ -118,7 +120,7 @@ for (const raw of text.split(/\r?\n/)) {
 
 if (lines.length === 0) fail("No cards found. Each line should look like \"1 Sol Ring\" or \"1x Sol Ring (cmm) 400\".");
 
-// Commander: from --commander, else from the export.
+// --commander overrides whatever the export says.
 if (commanderFlags.length) {
   const wanted = new Set(commanderFlags.map(normalizeCardName));
   for (const l of lines) l.commander = wanted.has(normalizeCardName(l.name));
@@ -126,32 +128,15 @@ if (commanderFlags.length) {
   // A commander not in the list (some exports leave it out) is still the commander.
   for (const name of missing) lines.push({ qty: 1, name, commander: true });
 }
-const commanders = lines.filter((l) => l.commander);
-if (commanders.length === 0) {
-  fail(
-    "Couldn't tell who the commander is: this export doesn't mark it.\n" +
-      `Run it again with --commander "Card Name", e.g.\n  npm run import-deck -- ${slug} ${source} --commander "K'rrik, Son of Yawgmoth"`,
-  );
-}
 
-// Merge duplicates and split off basic lands, which the site counts but doesn't list.
 const isBasic = (name: string) => BASICS.has(normalizeCardName(name.replace(/^snow-covered\s+/i, "")));
-const main = new Map<string, Line>();
-let basics = 0;
-for (const l of lines) {
-  if (l.commander) continue;
-  if (isBasic(l.name)) { basics += l.qty; continue; }
-  const key = normalizeCardName(l.name);
-  const prev = main.get(key);
-  if (prev) prev.qty += l.qty; else main.set(key, { ...l });
-}
-const deckSize = [...main.values()].reduce((n, l) => n + l.qty, 0) + basics;
 
 // ---- 3. Look the cards up on Scryfall (official names, types, commander art) ----
 interface ScryfallCard {
   name: string;
   type_line: string;
-  card_faces?: { name: string; image_uris?: { art_crop: string } }[];
+  oracle_text?: string;
+  card_faces?: { name: string; oracle_text?: string; image_uris?: { art_crop: string } }[];
   image_uris?: { art_crop: string };
 }
 let requests = 0;
@@ -161,7 +146,7 @@ async function scryfall(url: string, init?: RequestInit): Promise<Response> {
   return fetch(url, { ...init, headers: { ...HEADERS, ...(init?.headers ?? {}) } });
 }
 
-const wanted = [...commanders, ...main.values()];
+const wanted = lines.filter((l) => !isBasic(l.name));
 const found = new Map<string, ScryfallCard>();
 for (let i = 0; i < wanted.length; i += COLLECTION_LIMIT) {
   const batch = wanted.slice(i, i + COLLECTION_LIMIT);
@@ -192,6 +177,45 @@ if (notFound.length) {
   fail(`Scryfall couldn't find ${notFound.length} card(s). Fix them in the export and run again:\n` + notFound.map((n) => `  - ${n}`).join("\n"));
 }
 const card = (l: Line) => found.get(normalizeCardName(l.name))!;
+
+// Commander: marked in the export or given with --commander. If neither, many exports simply put
+// the commander first (or last), so use that card if it is allowed to be a commander.
+const canBeCommander = (c: ScryfallCard) =>
+  (/\bLegendary\b/.test(c.type_line) && /\bCreature\b/.test(c.type_line.split("//")[0])) ||
+  [c.oracle_text, ...(c.card_faces ?? []).map((f) => f.oracle_text)].some((t) => t?.includes("can be your commander"));
+if (!lines.some((l) => l.commander)) {
+  const cardLines = lines.filter((l) => !isBasic(l.name));
+  const guess = [cardLines[0], cardLines[cardLines.length - 1]].find((l) => l && canBeCommander(card(l)));
+  if (guess) {
+    guess.commander = true;
+    const where = guess === cardLines[0] ? "first" : "last";
+    console.log(`No commander marked in the export: using the ${where} card, ${card(guess).name}.`);
+    console.log(`  If that's wrong, run again with --commander "Card Name".`);
+  } else {
+    const options = cardLines.filter((l) => canBeCommander(card(l))).map((l) => card(l).name);
+    fail(
+      "Couldn't tell who the commander is: the export doesn't mark it, and neither its first nor last card can be a commander.\n" +
+        `Run it again with --commander "Card Name", e.g.\n  npm run import-deck -- ${slug} ${source} --commander "${options[0] ?? "K'rrik, Son of Yawgmoth"}"` +
+        (options.length ? `\nCards in this list that can be commanders: ${options.slice(0, 8).join("; ")}` : ""),
+    );
+  }
+}
+const commanders = lines.filter((l) => l.commander);
+for (const c of commanders) {
+  if (!canBeCommander(card(c))) console.log(`Note: ${card(c).name} isn't a legendary creature, so it can't normally be a commander. Imported anyway.`);
+}
+
+// Merge duplicates and split off basic lands, which the site counts but doesn't list.
+const main = new Map<string, Line>();
+let basics = 0;
+for (const l of lines) {
+  if (l.commander) continue;
+  if (isBasic(l.name)) { basics += l.qty; continue; }
+  const key = normalizeCardName(l.name);
+  const prev = main.get(key);
+  if (prev) prev.qty += l.qty; else main.set(key, { ...l });
+}
+const deckSize = [...main.values()].reduce((n, l) => n + l.qty, 0) + basics;
 
 // ---- 4. Write the files ----
 const commanderCards = commanders.map(card);
@@ -309,7 +333,7 @@ await writeFile(join(deckDir, "primer.tsx"), primerTsx);
 await writeFile(indexPath, index);
 
 console.log(`
-Imported ${commanderName}: ${entries.length} cards listed + ${basics} basic lands = ${deckSize} (plus the commander).
+Imported ${commanderName}: ${entries.length} card${entries.length === 1 ? "" : "s"} listed + ${basics} basic lands = ${deckSize} (plus the commander).
   content/decks/${slug}/deck.ts
   content/decks/${slug}/primer.tsx
   ${art ? `public/decks/${slug}/hero.jpg (commander art from Scryfall)` : "no commander art found: add public/decks/" + slug + "/hero.jpg and update heroImage"}
