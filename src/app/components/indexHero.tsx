@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-type Art = { src: string; alt: string };
+type Art = { src: string; alt: string; focus?: string };
 
 const SLICES = 4;
 // How far each seam leans, in % of the banner width (top end sits this far right of centre).
@@ -50,7 +50,8 @@ export default function IndexHero({ title, arts, image }: { title: string; arts:
                     fill
                     priority={i === 0}
                     sizes="(min-width: 768px) 40vw, 60vw"
-                    className="object-cover blur-[3px] brightness-[0.55] saturate-[0.85] scale-[1.08]"
+                    className="object-cover blur-[1.5px] brightness-[0.55] saturate-[0.85] scale-[1.04]"
+                    style={{ objectPosition: art.focus }}
                   />
                 </div>
               ) : (

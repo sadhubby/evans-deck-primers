@@ -113,6 +113,8 @@ To start over, delete `content/decks/<slug>/` and `public/decks/<slug>/`, remove
 
 The banner has four slanted, blurred slices: the first four decks' `heroImage`s, in the order of `content/decks/index.ts`. Until there are four decks, the empty slices are grey placeholders. To use your own picture instead, put it in `public/` and set `heroImage` in `content/site.ts`, for example `"/home-hero.webp"`. A wide image (about 2400 × 1300) works best; the title sits over its lower left.
 
+If a commander sits awkwardly in its slanted slice, set `bannerFocus` in that deck's `deck.ts`. It picks which part of the art the slice shows, as `"x% y%"`: `"50% 50%"` is the centre (the default), and a lower x shows more of the art's left side, which moves the subject right. Flubs uses `"18% 30%"`.
+
 ## Changing a deck
 
 Edit its `deck.ts` card list or a `<CardGetter>`, then run `npm run sync-cards` and commit the result. After removing cards, `npm run sync-cards -- --prune` deletes images that no deck uses any more.
