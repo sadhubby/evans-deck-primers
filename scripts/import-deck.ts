@@ -78,11 +78,11 @@ async function readStdin(): Promise<string> {
 //   1 Sol Ring (CMM) 400 *F*                         Moxfield
 //   1x Sol Ring (cmm) 400 [Ramp] ^Have,#37d67a^      Archidekt
 //   1x K'rrik, Son of Yawgmoth (c19) 1 [Commander{top}]
-// and section headers such as "Commander", "Deck", "Sideboard", "Maybeboard".
+// and headings: "Commander", "Sideboard", "Maybeboard" are special; any other heading
+// (Archidekt's "Draw", "Ramp", "Land" ... or "Deck") starts a normal main-deck section.
 interface Line { qty: number; name: string; commander: boolean }
 
 const lines: Line[] = [];
-const skipped: string[] = [];
 type Section = "main" | "commander" | "excluded";
 let section: Section = "main";
 
@@ -92,11 +92,12 @@ for (const raw of text.split(/\r?\n/)) {
 
   const m = line.match(/^(\d+)\s*x?\s+(.+)$/i);
   if (!m) {
-    const header = line.replace(/[:\s]+$/, "").toLowerCase();
+    // A heading. Archidekt puts its category names ("Draw", "Ramp", "Land" ...) above each group,
+    // sometimes with a count, e.g. "Draw (16)". Anything not listed here is such a category: main deck.
+    const header = line.replace(/\s*\(\d+\)\s*$/, "").replace(/[:\s]+$/, "").toLowerCase();
     if (/^commanders?$/.test(header)) section = "commander";
-    else if (/^(deck|main ?deck|mainboard|main)$/.test(header)) section = "main";
     else if (/^(sideboard|maybeboard|maybe|considering|companion|tokens?|about)$/.test(header) || header.startsWith("name ")) section = "excluded";
-    else skipped.push(line);
+    else section = "main";
     continue;
   }
   if (section === "excluded") continue;
@@ -201,6 +202,12 @@ if (!lines.some((l) => l.commander)) {
   }
 }
 const commanders = lines.filter((l) => l.commander);
+if (commanders.length > 2) {
+  fail(
+    `The export marks ${commanders.length} cards as the commander (${commanders.slice(0, 4).map((l) => card(l).name).join("; ")}...).\n` +
+      `Run it again with --commander "Card Name" (twice for partners).`,
+  );
+}
 for (const c of commanders) {
   if (!canBeCommander(card(c))) console.log(`Note: ${card(c).name} isn't a legendary creature, so it can't normally be a commander. Imported anyway.`);
 }
@@ -338,7 +345,6 @@ Imported ${commanderName}: ${entries.length} card${entries.length === 1 ? "" : "
   content/decks/${slug}/primer.tsx
   ${art ? `public/decks/${slug}/hero.jpg (commander art from Scryfall)` : "no commander art found: add public/decks/" + slug + "/hero.jpg and update heroImage"}
   content/decks/index.ts (deck added at the end of the list)`);
-if (skipped.length) console.log(`\nSkipped ${skipped.length} line(s) that weren't cards:\n` + skipped.map((s) => `  - ${s}`).join("\n"));
 if (extraCopies.length) console.log(`\nNote: more than one copy of: ${extraCopies.map((e) => `${e.name} (${e.qty})`).join(", ")}. The list shows each card once; deckSize counts every copy.`);
 if (deckSize !== 99 && commanders.length === 1) console.log(`\nNote: the deck has ${deckSize} cards besides the commander, not 99. Check the export.`);
 

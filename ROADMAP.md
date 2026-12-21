@@ -403,10 +403,11 @@ Not in scope: tap-to-zoom on touch screens. It stays in **Later**.
 ### Changes
 - No `--commander` and nothing in the export marks it: use the first card, or else the last, if it can be a commander (legendary creature, or "can be your commander"). The pick is printed. If neither fits, stop and list the cards that could be the commander.
 - `--commander` naming a card that can't normally be a commander: imported, with a note.
+- Archidekt category headings ("Burn", "Draw", "Land" ..., optionally with a count like "Draw (16)") now start a main-deck section. Before, every card after a "Commander" heading was taken as a commander. More than 2 commanders now stops with a clear message.
 - README: exact steps for copying the list from Archidekt/Moxfield, pasting or using a file, and how the commander is found.
 
 ### Done when
-- [x] Commander first, commander last (after a blank line), a planeswalker that can be a commander, no candidate at either end (error lists Ayara), Archidekt category, `--commander` override, pasted input: all behave as described. Test decks removed; working tree clean.
+- [x] Commander first, commander last (after a blank line), a planeswalker that can be a commander, no candidate at either end (error lists Ayara), Archidekt category, `--commander` override, pasted input, and a real Archidekt export with category headings (Flubs, the Fool + 19 cards): all behave as described. Test decks removed; working tree clean.
 - [x] Type check and lint pass.
 
 ---
