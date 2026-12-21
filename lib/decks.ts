@@ -26,6 +26,12 @@ export interface DeckInfo {
   /** Hero background image under /public, e.g. "/decks/krrik/hero.webp". */
   heroImage: string;
   heroAlt: string;
+  /**
+   * Optional: which part of heroImage the home page banner slice shows, as CSS object-position
+   * ("x% y%"). "50% 50%" is the centre (the default); a lower x shows more of the art's left side,
+   * which moves the subject right in the slice. E.g. "0% 30%".
+   */
+  bannerFocus?: string;
   /** Commander bracket, 1 to 5. Shown on the home page and in the primer's tags line. */
   bracket: 1 | 2 | 3 | 4 | 5;
   /** Short tags, e.g. ["Budget", "Life Gain"]. Shown on the home page and in the primer. */

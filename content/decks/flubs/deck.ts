@@ -10,6 +10,7 @@ export const deck: DeckInfo = {
   description: "Flubs, the Fool Commander primer: decklist, strategy and statistics.", // TODO
   heroImage: "/decks/flubs/hero.jpg",
   heroAlt: "Flubs",
+  bannerFocus: "18% 30%", // show more of the art's left side, so the frog sits inside its banner slice
   bracket: 3, // TODO: 1 to 5
   tags: [], // TODO: e.g. ["Budget", "Combo"]
   oneLiner: "TODO: one sentence about the deck.",
