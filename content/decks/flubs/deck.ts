@@ -4,16 +4,16 @@ import type { DeckInfo } from "../../../lib/decks";
 export const deck: DeckInfo = {
   slug: "flubs",
   commander: "Flubs, the Fool",
-  title: "FLUBS", // TODO: the big hero title, e.g. "PHYREXIAN PERFECTION"
+  title: "FOOL FOR YOU", // TODO: the big hero title, e.g. "PHYREXIAN PERFECTION"
   byline: "A primer for Flubs, the Fool, by: moonberry",
   metaTitle: "Flubs Primer by: moonberry",
   description: "Flubs, the Fool Commander primer: decklist, strategy and statistics.", // TODO
   heroImage: "/decks/flubs/hero.jpg",
   heroAlt: "Flubs",
   bannerFocus: "18% 30%", // show more of the art's left side, so the frog sits inside its banner slice
-  bracket: 3, // TODO: 1 to 5
-  tags: [], // TODO: e.g. ["Budget", "Combo"]
-  oneLiner: "TODO: one sentence about the deck.",
+  bracket: 2, // TODO: 1 to 5
+  tags: ["Budget", "Landfall"], // TODO: e.g. ["Budget", "Combo"]
+  oneLiner: "Tarot Card 0, new beginnings, opportunity and potential.",
   deckSize: 99,
   // Not listed: the commander, and basic lands (deckSize minus this list = 19 basics).
   cards: [
