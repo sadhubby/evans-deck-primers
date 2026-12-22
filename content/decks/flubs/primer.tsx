@@ -16,7 +16,10 @@ export default function Primer() {
           INTRODUCTION
         </h2>
         <p className="text-lg md:text-xl lg:text-xl text-gray-300 text-justify">
-          TODO: introduce the deck.
+          {/* TODO: introduce the deck. */}
+          Flubs is an incredibly funny commander. In a normal commander, deck you want to make sure that when you build it you get to have a few good pieces of card draw
+          and maybe even an effect that allows you to not have a maximum hand size. Flubs, however, wants you to remove your entire hand, and then you will draw and do one-offs, top decks, play from exile, or just generally somewhere not your hand.
+          
         </p>
       </div>
       <div className="flex justify-center">
@@ -26,12 +29,15 @@ export default function Primer() {
         <p className="text-lg md:text-xl lg:text-xl text-gray-300 text-justify font-bold">TAGS: Bracket {deck.bracket}, {deck.tags.join(", ")}</p>
       </div>
     </section>
+
     <section id="deck" className="py-16 px-4 md:px-20 mt-16 md:mt-40">
       <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
         THE DECK
       </h2>
       <CardGallery deck={deck} />
     </section>
+
+
     <section id="curve" className="py-16 mt-16 md:mt-40">
       <h2 className="text-4xl md:text-6xl font-bold mb-18 text-center">
         MANA CURVE
